@@ -8,9 +8,13 @@ import io
 import importlib
 from rapidfuzz import process, fuzz
 
+import inspect
 import extractor as _extractor_mod
-if not hasattr(_extractor_mod, "delete_cached_templates"):
-    # Reload cached module on Streamlit hot-reload so newly added helpers are visible.
+if (
+    not hasattr(_extractor_mod, "delete_cached_templates")
+    or "engine_mode" not in inspect.signature(_extractor_mod.extract_pdf_table).parameters
+):
+    # Reload cached module on Streamlit hot-reload so newly added helpers/params are visible.
     _extractor_mod = importlib.reload(_extractor_mod)
 
 from extractor import (
@@ -743,7 +747,24 @@ st.title("MediAstra - PDF Purchase Invoice Extractor")
 
 templates = load_templates()
 
+ENGINE_MODE_OPTIONS = {
+    "auto": "Smart Hybrid (Fast Digital + Auto OCR Recovery)",
+    "dual_best": "Dual Best-of-Both (Run Both pdfplumber + PaddleOCR)",
+    "paddleocr": "Force PaddleOCR (2D Vision)",
+    "pdfplumber": "Force pdfplumber (Digital Only)",
+}
+
 with st.sidebar:
+    st.header("Extraction Engine")
+    selected_engine_mode = st.selectbox(
+        "PDF Extraction Mode",
+        options=list(ENGINE_MODE_OPTIONS.keys()),
+        format_func=lambda k: ENGINE_MODE_OPTIONS[k],
+        index=0,
+        key="sidebar_engine_mode",
+        help="Dual Best-of-Both runs both pdfplumber and PaddleOCR on digital PDFs and automatically selects the better result.",
+    )
+    st.divider()
     st.header("Cached Templates")
     st.metric("Total templates", len(templates))
     if templates:
@@ -803,6 +824,7 @@ if uploaded_file is not None:
         metadata, headers, column_mappings, all_rows = extract_pdf_table(
             uploaded_file,
             saved_template=saved_template,
+            engine_mode=selected_engine_mode,
         )
 
     st.subheader("1. Extracted Invoice Metadata")
@@ -850,9 +872,18 @@ if uploaded_file is not None:
         "paddleocr_primary": "PaddleOCR 2D Vision (PP-OCRv5) + OpenCV",
         "paddleocr": "PaddleOCR 2D Vision (PP-OCRv5) + OpenCV",
         "paddleocr_hybrid_recovery": "Hybrid Recovery: PaddleOCR 2D Vision (auto-triggered from digital pass)",
+        "dual_best_pdfplumber": "Dual Best-of-Both → pdfplumber Won",
+        "dual_best_paddleocr": "Dual Best-of-Both → PaddleOCR Won",
         "pdfplumber_fallback": "pdfplumber (OCR Fallback)",
     }
     st.caption(f"Extraction Engine: **{engine_labels.get(active_engine, active_engine)}**")
+    dual_cmp = metadata.get("dual_engine_comparison")
+    if dual_cmp:
+        p_inf = dual_cmp.get("pdfplumber") or {}
+        o_inf = dual_cmp.get("paddleocr") or {}
+        p_str = f"{p_inf.get('classification', '?')} ({p_inf.get('confidence', 0):.1f}%, {p_inf.get('rows', 0)} rows, err={p_inf.get('math_errors', 0)})"
+        o_str = f"{o_inf.get('classification', '?')} ({o_inf.get('confidence', 0):.1f}%, {o_inf.get('rows', 0)} rows, err={o_inf.get('math_errors', 0)})" if o_inf else "unavailable"
+        st.caption(f"Dual Comparison — pdfplumber: `{p_str}` | PaddleOCR: `{o_str}`")
 
     # Persist edited name into metadata used for templates + JSON export.
     metadata = dict(metadata)
@@ -1479,6 +1510,7 @@ with tab_batch:
                 batch_pdf_paths,
                 storage_service=storage_service,
                 progress_callback=update_progress,
+                engine_mode=selected_engine_mode,
             )
             progress_bar.progress(1.0)
             status_text.success(f"Batch completed in {batch_res.total_duration_sec:.2f}s!")

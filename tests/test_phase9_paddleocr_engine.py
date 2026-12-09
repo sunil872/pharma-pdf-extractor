@@ -485,3 +485,84 @@ def test_delete_cached_templates_single_and_all(tmp_path):
     assert json.loads(tmpl_p.read_text(encoding="utf-8")) == {}
     assert json.loads(prof_p.read_text(encoding="utf-8"))["profiles"] == {}
 
+
+def test_dual_best_mode_runs_both_and_picks_better_candidate(monkeypatch):
+    """engine_mode='dual_best' runs both pdfplumber and PaddleOCR and picks the higher-scoring result."""
+    import extractor
+
+    monkeypatch.setattr(extractor, "update_supplier_profile_memory", lambda *a, **k: {"action": "skipped"})
+
+    # 1. Case A: PaddleOCR scores higher (more mapped fields / higher confidence) -> dual_best_paddleocr wins
+    calls = {"digital": 0, "paddle": 0}
+    orig_pdfplumber = extractor._run_pdfplumber_pages
+
+    def _wrapped_digital(*args, **kwargs):
+        calls["digital"] += 1
+        return orig_pdfplumber(*args, **kwargs)
+
+    def _fake_paddle_better(pdf_file, pdf, base_metadata, engine_label, saved_template=None, debug=False):
+        calls["paddle"] += 1
+        hdrs = ["Qty", "Pack", "Item Description", "Batch", "Exp", "HSN", "M.R.P", "Rate", "GST%", "Amount"]
+        rows = [
+            ["10", "10S", "TELMA 40MG TAB", "B101", "12/28", "30049099", "200.00", "100.00", "5.00", "1000.00"],
+            ["5", "10S", "DOLO 650 TAB", "B102", "11/28", "30049011", "40.00", "20.00", "5.00", "100.00"],
+        ] * 6  # 12 clean rows, AUTO_ACCEPT, 0 math errors
+        return extractor._finalize_table_candidate(
+            dict(base_metadata),
+            hdrs,
+            rows,
+            None,
+            2,
+            612.0,
+            extraction_engine_used=engine_label,
+            saved_template=saved_template,
+            debug=debug,
+        )
+
+    monkeypatch.setattr(extractor, "_run_pdfplumber_pages", _wrapped_digital)
+    monkeypatch.setattr(extractor, "_run_paddleocr_candidate", _fake_paddle_better)
+    # Give digital slightly fewer mapped fields by passing digital through a 3-col table once
+    def _small_digital(*args, **kwargs):
+        calls["digital"] += 1
+        return (
+            ["Item Description", "Qty", "Amount"],
+            [["TELMA 40MG TAB", "10", "1000.00"]],
+            None,
+            0,
+            612.0,
+        )
+
+    monkeypatch.setattr(extractor, "_run_pdfplumber_pages", _small_digital)
+    meta, hdrs, maps, rows = extractor.extract_pdf_table(
+        "Sample Invoices/INVOICE_7GU0X28XM.PDF",
+        engine_mode="dual_best",
+    )
+    assert calls["digital"] == 1 and calls["paddle"] == 1
+    assert meta["extraction_engine"] == "dual_best_paddleocr"
+    assert meta["engine_mode"] == "dual_best"
+    assert meta["dual_engine_comparison"]["winner"] == "paddleocr"
+
+    # 2. Case B: pdfplumber scores higher than empty/poor PaddleOCR -> dual_best_pdfplumber wins
+    monkeypatch.setattr(extractor, "_run_pdfplumber_pages", orig_pdfplumber)
+    monkeypatch.setattr(
+        extractor,
+        "_run_paddleocr_candidate",
+        lambda *a, **k: None,
+    )
+    meta2, hdrs2, maps2, rows2 = extractor.extract_pdf_table(
+        "Sample Invoices/INVOICE_7GU0X28XM.PDF",
+        engine_mode="dual_best",
+    )
+    assert meta2["extraction_engine"] == "dual_best_pdfplumber"
+    assert meta2["dual_engine_comparison"]["winner"] == "pdfplumber"
+    assert len(rows2) == 11
+
+    # 3. Case C: explicit 'pdfplumber' mode works cleanly without OCR
+    meta3, _, _, rows3 = extractor.extract_pdf_table(
+        "Sample Invoices/INVOICE_7GU0X28XM.PDF",
+        engine_mode="pdfplumber",
+    )
+    assert meta3["extraction_engine"] == "pdfplumber_digital"
+    assert meta3["engine_mode"] == "pdfplumber"
+    assert len(rows3) == 11
+

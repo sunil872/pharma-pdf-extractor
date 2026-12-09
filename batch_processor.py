@@ -164,6 +164,7 @@ def process_single_document(
     pdf_path: str,
     storage_service: Optional[StorageService] = None,
     allow_profile_updates: bool = True,
+    engine_mode: str = "auto",
 ) -> DocumentProcessingResult:
     """
     Processes a single invoice PDF with full error isolation and observability.
@@ -250,7 +251,7 @@ def process_single_document(
 
     # 3. Execute Extraction Pipeline (Isolated)
     try:
-        metadata, headers, column_mappings, all_rows = extract_pdf_table(pdf_path)
+        metadata, headers, column_mappings, all_rows = extract_pdf_table(pdf_path, engine_mode=engine_mode)
     except Exception as e:
         err_msg = f"Extraction exception: {e}"
         logger.error(f"[DOC_FAILED] File: '{fname}' | Exception: {err_msg}", exc_info=True)
@@ -356,6 +357,7 @@ def process_batch(
     storage_service: Optional[StorageService] = None,
     allow_profile_updates: bool = True,
     progress_callback: Optional[Callable[[int, int, DocumentProcessingResult], None]] = None,
+    engine_mode: str = "auto",
 ) -> BatchProcessingResult:
     """
     Executes sequential, error-isolated batch processing over a collection of invoice PDFs.
@@ -384,6 +386,7 @@ def process_batch(
             pdf_path=fpath,
             storage_service=storage_service,
             allow_profile_updates=allow_profile_updates,
+            engine_mode=engine_mode,
         )
         doc_results.append(res)
 

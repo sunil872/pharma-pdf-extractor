@@ -6739,23 +6739,44 @@ def _run_paddleocr_candidate(
     )
 
 
+def _summarize_candidate_for_comparison(candidate) -> dict:
+    """Builds a lightweight comparison summary dict for Dual Best-of-Both telemetry."""
+    if candidate is None:
+        return None
+    m, h, cm, r, _ = candidate
+    v = m.get("validation", {})
+    return {
+        "classification": v.get("classification", m.get("classification", "UNRESOLVED")),
+        "confidence": round(float(m.get("confidence", 0.0) or 0.0), 1),
+        "rows": len(r or []),
+        "math_errors": int(v.get("accounting_summary", {}).get("critical_mismatches", 0) or 0),
+        "reconciliation": v.get("grand_total_reconciliation", {}).get("reconciliation_status", "UNKNOWN"),
+        "mapped_fields": len({
+            (val.get("mapped_to") if isinstance(val, dict) else val)
+            for val in (cm or {}).values()
+            if (val.get("mapped_to") if isinstance(val, dict) else val)
+        }),
+    }
+
+
 def extract_pdf_table(
     pdf_file,
     saved_template: dict = None,
     use_coordinates: bool = True,
     use_paddleocr: bool = True,
+    engine_mode: str = "auto",
     debug: bool = False,
 ):
     """
-    Extract line-item tables from every page of an invoice PDF or Image using a Hybrid Smart Router:
+    Extract line-item tables from every page of an invoice PDF or Image using a Hybrid Smart Router.
 
-    - Images & Scanned PDFs (avg digital text < 40 chars/page): Routed directly to PaddleOCR
-      (PP-OCRv5_mobile_det + en_PP-OCRv5_mobile_rec with OpenCV preprocessing & 2D column lanes,
-      falling back to RapidOCR ONNX / pytesseract if needed).
-    - Born-Digital PDFs: Routed first to fast, exact pdfplumber coordinate/table extraction. If
-      digital extraction yields non-AUTO_ACCEPT confidence, accounting mismatches, grand total
-      mismatch, or empty rows, PaddleOCR 2D vision automatically runs as a recovery pass and the
-      higher-scoring candidate is selected.
+    Supported `engine_mode` values:
+    - "auto" (default): Images/scanned PDFs -> PaddleOCR primary; Born-digital PDFs -> fast pdfplumber
+      first, escalating automatically to PaddleOCR recovery on non-AUTO_ACCEPT / math mismatches.
+    - "dual_best": Runs BOTH pdfplumber and PaddleOCR on born-digital PDFs and automatically selects
+      the higher-scoring candidate via `_candidate_quality_score`.
+    - "paddleocr": Forces PaddleOCR 2D vision first (with pdfplumber fallback only if empty/failed).
+    - "pdfplumber": Forces digital pdfplumber coordinate/table extraction without invoking OCR.
     """
     is_image = False
     if isinstance(pdf_file, (str, bytes, os.PathLike)):
@@ -6765,6 +6786,12 @@ def extract_pdf_table(
 
     if is_image:
         return extract_image_or_scanned_table(pdf_file, saved_template=saved_template, debug=debug)
+
+    mode = str(engine_mode or "auto").strip().lower()
+    if mode not in ("auto", "dual_best", "paddleocr", "pdfplumber"):
+        mode = "auto"
+    if not use_paddleocr and mode == "auto":
+        mode = "pdfplumber"
 
     base_metadata = extract_invoice_metadata(pdf_file)
 
@@ -6790,13 +6817,31 @@ def extract_pdf_table(
                 is_scanned = False
 
         paddle_available = bool(
-            use_paddleocr and ocr_engine is not None and paddle_table_engine is not None
+            ocr_engine is not None
+            and paddle_table_engine is not None
+            and (use_paddleocr or mode in ("dual_best", "paddleocr"))
         )
 
         best_candidate = None
 
-        if is_scanned and paddle_available:
-            # --- Scanned / Image-Only PDF Path: PaddleOCR Primary ---
+        if mode == "pdfplumber" or not paddle_available:
+            # --- Digital-Only Path (or OCR unavailable) ---
+            d_hdrs, d_rows, d_coord, d_item_idx, d_width = _run_pdfplumber_pages(
+                pdf, saved_template=saved_template, use_coordinates=use_coordinates
+            )
+            best_candidate = _finalize_table_candidate(
+                base_metadata,
+                d_hdrs,
+                d_rows,
+                d_coord,
+                d_item_idx,
+                d_width,
+                extraction_engine_used="pdfplumber_digital",
+                saved_template=saved_template,
+                debug=debug,
+            )
+        elif mode == "paddleocr" or is_scanned:
+            # --- Scanned / Forced-PaddleOCR Path ---
             try:
                 best_candidate = _run_paddleocr_candidate(
                     pdf_file,
@@ -6807,7 +6852,7 @@ def extract_pdf_table(
                     debug=debug,
                 )
             except Exception as e:
-                logger.warning(f"PaddleOCR scanned PDF extraction fallback triggered: {e}")
+                logger.warning(f"PaddleOCR extraction fallback triggered: {e}")
 
             if best_candidate is None:
                 d_hdrs, d_rows, d_coord, d_item_idx, d_width = _run_pdfplumber_pages(
@@ -6824,8 +6869,52 @@ def extract_pdf_table(
                     saved_template=saved_template,
                     debug=debug,
                 )
+        elif mode == "dual_best":
+            # --- Dual Best-of-Both Path: Run BOTH pdfplumber & PaddleOCR and pick higher score ---
+            d_hdrs, d_rows, d_coord, d_item_idx, d_width = _run_pdfplumber_pages(
+                pdf, saved_template=saved_template, use_coordinates=use_coordinates
+            )
+            digital_candidate = _finalize_table_candidate(
+                base_metadata,
+                d_hdrs,
+                d_rows,
+                d_coord,
+                d_item_idx,
+                d_width,
+                extraction_engine_used="dual_best_pdfplumber",
+                saved_template=saved_template,
+                debug=debug,
+            )
+
+            paddle_candidate = None
+            try:
+                paddle_candidate = _run_paddleocr_candidate(
+                    pdf_file,
+                    pdf,
+                    base_metadata,
+                    engine_label="dual_best_paddleocr",
+                    saved_template=saved_template,
+                    debug=debug,
+                )
+            except Exception as e:
+                logger.warning(f"Dual-mode PaddleOCR pass error (keeping pdfplumber): {e}")
+
+            winner_name = "pdfplumber"
+            best_candidate = digital_candidate
+            if paddle_candidate is not None and (
+                _candidate_quality_score(*paddle_candidate[:4])
+                > _candidate_quality_score(*digital_candidate[:4])
+            ):
+                best_candidate = paddle_candidate
+                winner_name = "paddleocr"
+
+            best_candidate[0]["dual_engine_comparison"] = {
+                "winner": winner_name,
+                "pdfplumber": _summarize_candidate_for_comparison(digital_candidate),
+                "paddleocr": _summarize_candidate_for_comparison(paddle_candidate),
+            }
         else:
-            # --- Born-Digital PDF Path: pdfplumber First -> PaddleOCR Hybrid Recovery ---
+            # --- Born-Digital Smart Hybrid Path: pdfplumber First -> PaddleOCR Recovery ---
             d_hdrs, d_rows, d_coord, d_item_idx, d_width = _run_pdfplumber_pages(
                 pdf, saved_template=saved_template, use_coordinates=use_coordinates
             )
@@ -6842,7 +6931,7 @@ def extract_pdf_table(
             )
             best_candidate = digital_candidate
 
-            if paddle_available and _needs_paddleocr_recovery(
+            if _needs_paddleocr_recovery(
                 digital_candidate[0], digital_candidate[1], digital_candidate[3]
             ):
                 try:
@@ -6863,6 +6952,7 @@ def extract_pdf_table(
                     logger.warning(f"PaddleOCR hybrid recovery skipped after error: {e}")
 
     metadata, headers, column_mappings, all_rows, columns_coord_info = best_candidate
+    metadata["engine_mode"] = mode
     validation_results = metadata.get("validation", {})
 
     # --- 5. Prompt 7: Update Supplier Profile Memory on Validated AUTO_ACCEPT ---
