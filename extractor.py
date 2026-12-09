@@ -13,6 +13,11 @@ try:
 except ImportError:
     ocr_engine = None
 
+try:
+    import paddle_table_engine
+except ImportError:
+    paddle_table_engine = None
+
 logger = logging.getLogger(__name__)
 
 
@@ -37,7 +42,7 @@ ALIAS_DICT = {
         "quantity billed", "qty+free", "qty/free", "nos", "no", "nos.", "no."
     ],
     "freeQuantity": [
-        "free", "free qty", "sch qty", "scheme qty", "f.qty", "free quantity", "bonus", "sch.qty"
+        "free", "free qty", "sch qty", "scheme qty", "f.qty", "free quantity", "bonus", "sch.qty", "fr", "f.r"
         # NOTE: bare "sch"/"scheme" are intentionally excluded — they map to discountPercent
         # (SCH = scheme discount %).  "sch qty" / "scheme qty" remain for unambiguous free-qty headers.
     ],
@@ -45,7 +50,7 @@ ALIAS_DICT = {
         "dis", "disc", "disc.", "sch", "scheme", "idisper", "dis%", "disc%", "discount %", "discount", "discount%", "sch%", "scheme%"
     ],
     "rate": [
-        "rate", "rat e", "ptr", "pur rate", "purchase rate", "Rate ", "p.t.r", "rate/unit", "pur. rate", "p.t.r.", "unit rate", "net rate", "price to retailer"
+        "rate", "rat e", "ptr", "pur rate", "purchase rate", "Rate ", "p.t.r", "rate/unit", "pur. rate", "p.t.r.", "unit rate", "net rate", "price to retailer", "p.t.s", "pts"
     ],
     "mrp": [
         "mrp", "m.r.p", "max retail price", "M.R.P", "M R P", "m r p", "m.r.p.", "old mrp", "old m.r.p", "maximum retail price", "mrp rs"
@@ -54,7 +59,7 @@ ALIAS_DICT = {
         "hsn", "hsn/sac", "hsn code", "hsncode", "sac code", "hsn/sac code", "hsn code/sac", "hsn/saccode", "hsn/sc", "hsn code/sac code"
     ],
     "amount": [
-        "amount", "gross amt", "gross amount", "total", "item amt", "amt", "value", "gross value"
+        "amount", "gross amt", "gross amount", "total", "item amt", "amt", "value", "gross value", "p value", "p.value", "p.val"
     ],
     "taxableAmount": [
         "taxable", "taxable amt", "taxable value", "taxable amount", "taxable val", "taxable val."
@@ -63,7 +68,7 @@ ALIAS_DICT = {
         "net", "net amount", "net value", "net amt", "bill amt", "net payable", "net pay", "invoice amt"
     ],
     "cgstPercent": [
-        "cgst", "cgst%", "cgst per", "cgstper", "cgst rate", "c.gst", "c.gst%"
+        "cgst", "cgst%", "cgst per", "cgstper", "cgst rate", "c.gst", "c.gst%", "cast"
     ],
     "sgstPercent": [
         "sgst", "sgst%", "sgst per", "sgstper", "sgst rate", "s.gst", "s.gst%", "utgst", "utgst%"
@@ -425,9 +430,16 @@ def profile_column(col_idx, header_raw, values, x0=None, x1=None, total_cols=Non
             else:
                 integer_count += 1
 
-            # HSN check: pure digits, length 4, 6, or 8, starting with standard Pharma/GST chapters (30, 21, 38, 90, 33, 34, 29)
-            is_valid_hsn_chapter = cleaned.startswith(("30", "21", "38", "90", "33", "34", "29", "19", "40", "48"))
-            if not has_decimal and re.fullmatch(r"\d{4}|\d{6}|\d{8}", cleaned) and is_valid_hsn_chapter:
+            # HSN check: pure digits, length 4, 6, or 8, matching pharma/general India HS chapters
+            is_valid_4_chapter = cleaned.startswith(("30", "21", "38", "90", "33", "34", "29", "19", "40", "48"))
+            is_valid_hsn_digits = bool(
+                not has_decimal
+                and (
+                    (re.fullmatch(r"\d{6}|\d{8}", cleaned) and int(cleaned[:2]) >= 10)
+                    or (re.fullmatch(r"\d{4}", cleaned) and is_valid_4_chapter)
+                )
+            )
+            if is_valid_hsn_digits:
                 hsn_like_count += 1
 
             # Quantity check: integer, compound quantity, or fractional quantity
@@ -541,6 +553,18 @@ def score_column_candidates(profile, all_profiles, all_rows, claimed_fields=None
     if profile.get("empty"):
         return []
 
+    hdr_norm = re.sub(r"[^a-z]", "", str(profile.get("header_raw", "")).lower())
+    if (
+        hdr_norm in {
+            "rack", "rn", "rackno", "rno", "box", "boxs", "boxes", "shelf",
+            "oldmrp", "class", "rmar", "retmar", "retailmargin", "margin",
+        }
+        or "rmar" in hdr_norm
+        or "margin" in hdr_norm
+        or ("old" in hdr_norm and "mrp" in hdr_norm)
+    ):
+        return []
+
     # ── Serial-number column guard ──────────────────────────────────────────────
     # Columns whose values form a monotonically increasing integer sequence
     # starting at a low number (1, 2, 3 …) are serial-number columns — they must
@@ -563,7 +587,7 @@ def score_column_candidates(profile, all_profiles, all_rows, claimed_fields=None
     col_i = profile["col_idx"]
 
     # 1. HSN Candidate
-    if profile["hsn_ratio"] >= 0.55 and profile["decimal_ratio"] == 0.0:
+    if profile["hsn_ratio"] >= 0.45 and profile["decimal_ratio"] <= 0.15:
         hsn_score = profile["hsn_ratio"] * 0.70
         hsn_evidence = [f"{profile['hsn_ratio']:.0%} values match 4/6/8-digit HSN codes"]
         if profile["text_ratio"] == 0.0:
@@ -758,7 +782,12 @@ def infer_unresolved_column_semantics(headers, rows, columns_coord_info=None, sa
     _tentative = {}  # raw_h → field
     for idx, raw_h in enumerate(named_headers):
         is_unnamed = str(raw_h).startswith("Unnamed_Col_")
-        _tentative[raw_h] = None if is_unnamed else match_column_name(raw_h, saved_template)
+        mapped = None if is_unnamed else match_column_name(raw_h, saved_template)
+        # Contextual OCR typo repair: 'COST' immediately following 'SGST' is CGST
+        if mapped is None and idx > 0 and re.sub(r"[^a-z]", "", str(raw_h).lower()) == "cost":
+            if _tentative.get(named_headers[idx - 1]) == "sgstPercent":
+                mapped = "cgstPercent"
+        _tentative[raw_h] = mapped
 
     # --- Pass B: resolve collisions using priority + body fill-rate ---
     _field_to_headers = {}
@@ -781,12 +810,31 @@ def infer_unresolved_column_semantics(headers, rows, columns_coord_info=None, sa
             _header_winner[candidates_list[0]] = field
         else:
             # Score = header_priority_score * 0.7 + body_fill_rate * 0.3
-            # This ensures an empty-column winner (PTR with no values) loses to
-            # a well-populated runner-up (RATE with actual numeric rates).
+            # Plus for competing 'rate' columns (e.g. P.T.S vs P.T.R), prefer whichever satisfies Qty * Rate ≈ Amount.
             def _combined_score(h, fld=field):
                 pri = _header_field_priority_score(fld, h) / 1000.0  # normalise to [0,1]
                 fill = _col_fill_rate(h)
-                return pri * 0.7 + fill * 0.3
+                arith_bonus = 0.0
+                if fld == "rate" and rows:
+                    h_idx = named_headers.index(h) if h in named_headers else -1
+                    q_cands = _field_to_headers.get("quantity", [])
+                    a_cands = _field_to_headers.get("amount", []) or _field_to_headers.get("taxableAmount", [])
+                    if h_idx >= 0 and q_cands and a_cands:
+                        q_idx = named_headers.index(q_cands[0]) if q_cands[0] in named_headers else -1
+                        a_idx = named_headers.index(a_cands[0]) if a_cands[0] in named_headers else -1
+                        if q_idx >= 0 and a_idx >= 0:
+                            matches, total_chk = 0, 0
+                            for r in rows:
+                                qv = _to_float(r[q_idx]) if q_idx < len(r) else None
+                                rv = _to_float(r[h_idx]) if h_idx < len(r) else None
+                                av = _to_float(r[a_idx]) if a_idx < len(r) else None
+                                if qv and rv and av and qv > 0 and rv > 0:
+                                    total_chk += 1
+                                    if abs((qv * rv) - av) <= max(1.0, av * 0.02):
+                                        matches += 1
+                            if total_chk >= 2:
+                                arith_bonus = 0.6 * (matches / total_chk)
+                return pri * 0.7 + fill * 0.3 + arith_bonus
 
             best_h = max(candidates_list, key=_combined_score)
             _header_winner[best_h] = field
@@ -2362,6 +2410,11 @@ def compute_global_validation_and_confidence(headers: list, logical_columns: lis
         structured_line_items.append(r_dict)
 
     grand_total_recon = reconcile_invoice_grand_totals(structured_line_items, metadata=metadata or {})
+    if grand_total_recon.get("reconciliation_status") == "UNRECONCILED_MISMATCH":
+        delta_val = grand_total_recon.get("deltas", {}).get("grand_total_delta", 0.0)
+        auto_accept_blockers.append(
+            f"Grand total reconciliation mismatch (delta: ₹{delta_val:.2f})"
+        )
 
     # Final Classification Decision
     if len(auto_accept_blockers) == 0 and doc_confidence >= 80.0:
@@ -2415,6 +2468,11 @@ def normalize_scheme_text(val) -> str:
     # Check if there is a plus sign or free indicator
     if "+" not in text and not text.startswith("+"):
         return text
+
+    # Strip glued leading serial prefix only when TWO dots exist before '+' (e.g. '4.5.400+.600' or '4. 5.400+.600' -> '5.400+.600')
+    m_sn_scheme = re.match(r"^\d{1,2}\.\s*(\d+\.\d+\s*\+\s*\.?\d+)$", text)
+    if m_sn_scheme:
+        text = m_sn_scheme.group(1)
 
     # Remove known unit suffixes only at the end of the string
     text = re.sub(r"(?i)\s*(?:nos\.?|tab(?:let)?s?|caps?(?:ule)?s?|packs?|strips?|units?|['`’]s)\b.*$", "", text).strip()
@@ -3746,7 +3804,7 @@ def extract_supplier_name(text: str):
     return extract_supplier_name_from_text(text)
 
 
-def extract_invoice_metadata(pdf_path):
+def extract_invoice_metadata(pdf_path, ocr_text: str = None):
     if hasattr(pdf_path, "seek"):
         pdf_path.seek(0)
 
@@ -3756,11 +3814,11 @@ def extract_invoice_metadata(pdf_path):
         if str_path.endswith((".png", ".jpg", ".jpeg", ".tiff", ".bmp")):
             is_image = True
 
-    text = ""
+    text = ocr_text or ""
     supplier_info = {}
+    full_text = ocr_text or ""
 
-    full_text = text
-    if not is_image:
+    if not is_image and not ocr_text:
         try:
             with pdfplumber.open(pdf_path) as pdf:
                 if pdf.pages:
@@ -3770,18 +3828,21 @@ def extract_invoice_metadata(pdf_path):
                     supplier_info = detect_supplier_name_from_page(first_page)
         except Exception:
             is_image = True
+    elif ocr_text:
+        supplier_info = extract_supplier_name_from_text(ocr_text)
 
-    # Fallback to OCR if text is sparse or input is an image
-    if (is_image or len(text.strip()) < 30) and ocr_engine is not None:
+    # Fallback to PaddleOCR if text is sparse or input is an image
+    if (is_image or len(text.strip()) < 30) and ocr_engine is not None and not ocr_text:
         try:
             if is_image:
                 text = ocr_engine.extract_text_from_image(pdf_path)
                 full_text = text
-            elif ocr_engine.fitz is not None:
+            else:
                 imgs = ocr_engine.render_pdf_to_images(pdf_path)
                 if imgs:
-                    text = ocr_engine.extract_text_from_image(imgs[0])
-                    full_text = "\n".join([ocr_engine.extract_text_from_image(img) for img in imgs])
+                    page_texts = [ocr_engine.extract_text_from_image(img) for img in imgs]
+                    text = page_texts[0] if page_texts else ""
+                    full_text = "\n".join(page_texts)
             if text:
                 supplier_info = extract_supplier_name_from_text(text)
         except Exception as e:
@@ -3790,7 +3851,7 @@ def extract_invoice_metadata(pdf_path):
     gstin_match = re.search(
         r"\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b",
         text,
-    )
+    ) or re.search(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b", full_text)
     invoice_number_match = re.search(
         r"(?i)(?:inv(?:oice)?\s*\.?\s*no\s*\.?\s*[:-]?\s*)([A-Z0-9/-]+)",
         text,
@@ -3807,9 +3868,11 @@ def extract_invoice_metadata(pdf_path):
     round_off = None
     tcs_amount = None
     cash_discount = None
+    credit_note_amount = None
+    invoice_subtotal = None
 
     # 1. Round Off
-    round_m = re.findall(r"(?i)round\s*off\s*[:=]?\s*([+-]?\s*[\d,]+\.\d{2})", full_text)
+    round_m = re.findall(r"(?i)round\s*(?:off|ing)?\s*[:=]?\s*([+-]?\s*[\d,]+\.\d{2})", full_text)
     if round_m:
         try:
             round_off = float(round_m[-1].replace(" ", "").replace(",", ""))
@@ -3824,25 +3887,71 @@ def extract_invoice_metadata(pdf_path):
         except ValueError:
             pass
 
-    # 3. Marg ERP GST summary table line (take the LAST summary total row)
-    marg_matches = re.findall(r"(?i)\bTOTAL\s+([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)", full_text)
+    # 2b. Invoice-level Discount / Less Disc / Cash Disc & Credit Note / Returns Adjusted
+    disc_m = re.findall(
+        r"(?i)(?:cash\s*disc(?:ount)?|less\s*disc(?:ount)?|disc(?:ount)?\s*amt)\s*[:=]\s*([+-]?\s*[\d,]+\.\d{2})",
+        full_text,
+    )
+    if disc_m:
+        try:
+            cash_discount = float(disc_m[-1].replace(" ", "").replace(",", ""))
+        except ValueError:
+            pass
+
+    cr_m = re.findall(
+        r"(?i)(?:credit\s*note\s*no[^\n]{0,60}?total\s*amount|cr\s*/?\s*dr\s*(?:no\.?|note)\s*(?::\s*[A-Z0-9]+\s*)?|cr\s*(?:amt|amount))\s*[:=]?\s*([\d,]+\.\d{2})",
+        full_text,
+    )
+    if cr_m:
+        try:
+            cr_vals = [float(x.replace(",", "")) for x in cr_m if float(x.replace(",", "")) > 0]
+            if cr_vals:
+                credit_note_amount = cr_vals[-1]
+        except ValueError:
+            pass
+
+    sub_m = re.findall(r"(?i)sub\s*total\s*[:=]?\s*[₹]?\s*([\d,]+\.\d{2})", full_text)
+    if sub_m:
+        try:
+            invoice_subtotal = float(sub_m[-1].replace(",", ""))
+        except ValueError:
+            pass
+
+    # 3. Marg ERP GST summary table line (take the LAST summary total row, allow signed DISC)
+    marg_matches = re.findall(
+        r"(?i)\bTOTAL\s+([-+]?[\d\.]+)\s+([-+]?[\d\.]+)\s+([-+]?[\d\.]+)\s+([-+]?[\d\.]+)\s+([-+]?[\d\.]+)\s+([-+]?[\d\.]+)",
+        full_text,
+    )
     if marg_matches:
         try:
             last_m = marg_matches[-1]
             v0, v1, v2, v3, v4, v5 = [float(x) for x in last_m]
+            if abs(v2) > 0.01 and cash_discount is None:
+                cash_discount = v2
+            if invoice_subtotal is None:
+                invoice_subtotal = v0
             if abs((v2 + v1) - v0) <= 1.0 or abs((v2 + v1) - v0) <= v0 * 0.05:
                 taxable_amount = v2
             else:
-                taxable_amount = v0 - v1 - v2
+                taxable_amount = round(v0 - v1 - v2, 2)
             gst_amount = v5
-            calc_gt = taxable_amount + gst_amount + (round_off or 0.0)
+            calc_gt = taxable_amount + gst_amount + (round_off or 0.0) - (credit_note_amount or 0.0)
             grand_total = round(calc_gt, 2)
         except ValueError:
             pass
 
-    # 4. Explicit Labeled Grand Total / Net Total / Bill Amount
+    # 4. Explicit Labeled Grand Total / Net Total / Bill Amount / Net Payable / Net Amount
     if grand_total is None:
-        gt_matches = re.findall(r"(?i)(?:grand\s*total|net\s*pay(?:able)?|bill\s*amount|total\s*payable|tot\s*net|net\s*total|invoice\s*total|grand\s*\/\s*net\s*total)\s*[:=]?\s*[₹n]?\s*([\d,]+\.\d{2})", full_text)
+        gt_matches = re.findall(
+            r"(?i)(?:grand\s*total|net\s*pay(?:able)?|net\s*amount|bill\s*amount|total\s*payable|tot\s*net|net\s*total|invoice\s*total|grand\s*\/\s*net\s*total)\s*[:=\-]?\s*[₹n]?\s*([\d,]+\.\d{2})",
+            full_text,
+        )
+        if not gt_matches:
+            # Handle multi-line footer labels like "NET AMOUNT\nIRN No :\nAck Date : 01/01/1900 12754.00"
+            gt_matches = re.findall(
+                r"(?i)(?:grand\s*total|net\s*pay(?:able)?|net\s*amount)[\s\S]{0,80}?\b([\d,]+\.\d{2})\b",
+                full_text,
+            )
         if gt_matches:
             try:
                 grand_total = float(gt_matches[-1].replace(",", ""))
@@ -3897,6 +4006,8 @@ def extract_invoice_metadata(pdf_path):
         "round_off": round_off,
         "tcs_amount": tcs_amount,
         "cash_discount": cash_discount,
+        "credit_note_amount": credit_note_amount,
+        "invoice_subtotal": invoice_subtotal,
         "expiry_date_format": DEFAULT_EXPIRY_DATE_FORMAT,
     }
 
@@ -4496,15 +4607,36 @@ def reconcile_invoice_grand_totals(
     inv_tcs = _to_float(metadata.get("tcs_amount") or metadata.get("tcs"), 0.0)
     inv_discount = _to_float(metadata.get("cash_discount") or metadata.get("discount_amount"), 0.0)
     inv_roundoff = _to_float(metadata.get("round_off") or metadata.get("roundoff"), 0.0)
+    inv_credit_note = _to_float(metadata.get("credit_note_amount") or metadata.get("cr_amount"), 0.0)
+    inv_subtotal = _to_float(metadata.get("invoice_subtotal"))
     inv_grand_total = _to_float(metadata.get("grand_total") or metadata.get("net_amount") or metadata.get("total_amount") or metadata.get("invoice_amount") or metadata.get("bill_amount"))
 
-    # Compute deltas
-    taxable_delta = abs(sum_taxable - inv_taxable) if inv_taxable is not None else 0.0
-    gst_delta = abs(sum_gst - inv_gst) if inv_gst is not None else 0.0
+    # Account for invoice-level summary discounts/surcharges ONLY when line items have no line discounts
+    # and the stated invoice taxable / subtotal confirms the footer adjustment arithmetically.
+    adj_taxable = sum_taxable
+    adj_gst = sum_gst
+    adj_net = sum_net
+    if (
+        inv_discount is not None
+        and abs(inv_discount) > 0.01
+        and sum_gross > 0
+        and abs(sum_taxable - sum_gross) <= 1.0
+    ):
+        cand_taxable = sum_taxable - inv_discount
+        subtotal_matches = inv_subtotal is not None and abs(sum_taxable - inv_subtotal) <= max(2.0, sum_taxable * 0.005)
+        taxable_matches = inv_taxable is not None and abs(cand_taxable - inv_taxable) <= max(2.0, cand_taxable * 0.005)
+        if subtotal_matches or taxable_matches:
+            adj_taxable = cand_taxable
+            adj_gst = sum_gst * (adj_taxable / sum_taxable) if sum_taxable > 0 else sum_gst
+            adj_net = adj_taxable + adj_gst
 
-    # In line-item accounting, sum_net already includes line discounts (taxable + GST).
-    # TCS is added, and round_off adjusts to final cash total.
-    expected_grand_total = sum_net + inv_tcs + inv_roundoff
+    # Compute deltas
+    taxable_delta = abs(adj_taxable - inv_taxable) if inv_taxable is not None else 0.0
+    gst_delta = abs(adj_gst - inv_gst) if inv_gst is not None else 0.0
+
+    # In line-item accounting, sum_net already includes line discounts unless an invoice-level summary
+    # discount/markup applied above. Subtract adjusted credit note returns, add TCS and round_off.
+    expected_grand_total = adj_net - (inv_credit_note or 0.0) + inv_tcs + inv_roundoff
     grand_total_delta = abs(expected_grand_total - inv_grand_total) if inv_grand_total is not None else 0.0
 
     # Determine reconciliation status
@@ -5981,15 +6113,153 @@ def repair_row_accounting(row: list, headers: list, column_mappings: dict) -> li
     return row_copy
 
 
+def _run_paddleocr_pages(
+    file_input,
+    images: list,
+    saved_template: dict = None,
+    pdf_pages: list = None,
+    preprocess_photo: bool = True,
+    debug: bool = False,
+):
+    """
+    Runs PaddleOCR-primary 2D layout & table reconstruction across rendered page images.
+    Optionally cross-verifies alphanumeric Batch/HSN tokens against scaled digital PDF words.
+    Returns (headers, all_rows, columns_coord_info, item_idx, ocr_texts, page_width).
+    """
+    if ocr_engine is None or paddle_table_engine is None or not images:
+        return [], [], None, None, [], 612.0
+
+    match_fn = lambda txt: match_column_name(txt, saved_template)
+    headers = []
+    all_rows = []
+    expected_cols = None
+    item_idx = None
+    columns_coord_info = None
+    ocr_texts = []
+    primary_page_width = 612.0
+
+    for page_idx, img in enumerate(images):
+        try:
+            words, img_w, img_h, page_text = ocr_engine.extract_paddle_words_from_image(
+                img, preprocess_photo=preprocess_photo
+            )
+            if page_text:
+                ocr_texts.append(page_text)
+            if not words:
+                continue
+
+            if page_idx == 0:
+                primary_page_width = img_w
+
+            pdf_words_scaled = None
+            if pdf_pages and page_idx < len(pdf_pages):
+                try:
+                    p_obj = pdf_pages[page_idx]
+                    pw_raw = extract_page_words(p_obj)
+                    sx = img_w / max(1.0, float(p_obj.width or 612.0))
+                    sy = img_h / max(1.0, float(p_obj.height or 792.0))
+                    pdf_words_scaled = [
+                        {
+                            "text": w["text"],
+                            "x0": w["x0"] * sx,
+                            "x1": w["x1"] * sx,
+                            "top": w["top"] * sy,
+                            "bottom": w["bottom"] * sy,
+                        }
+                        for w in pw_raw
+                    ]
+                except Exception:
+                    pdf_words_scaled = None
+
+            p_hdrs, p_rows, p_conf, p_dbg = paddle_table_engine.extract_paddle_table_from_words(
+                words=words,
+                page_width=img_w,
+                page_height=img_h,
+                match_fn=match_fn,
+                priority_fn=_header_field_priority_score,
+                is_serial_fn=is_serial_number_header,
+                is_footer_fn=_is_footer_row,
+                is_letterhead_fn=_is_letterhead_row,
+                merge_cont_fn=_merge_continuation_rows,
+                genuine_row_fn=_is_genuine_product_row,
+                pdf_words_scaled=pdf_words_scaled,
+                debug=debug,
+            )
+
+            if not p_hdrs or not p_rows or p_conf < 0.35:
+                continue
+
+            if expected_cols is None:
+                headers = ensure_named_headers(p_hdrs)
+                expected_cols = len(headers)
+                columns_coord_info = p_dbg.get("logical_columns", [])
+                for i, h in enumerate(headers):
+                    if match_column_name(h, saved_template) == "itemName":
+                        item_idx = i
+                        break
+                all_rows.extend(p_rows)
+            else:
+                for r in p_rows:
+                    proj = _project_row_onto_master(r, p_hdrs, headers)
+                    if _is_genuine_product_row(proj, item_idx=item_idx):
+                        all_rows.append(proj)
+        except Exception as e:
+            logger.warning(f"PaddleOCR page {page_idx + 1} extraction error: {e}")
+
+    return headers, all_rows, columns_coord_info, item_idx, ocr_texts, primary_page_width
+
+
+def _split_glued_hsn_columns(headers: list, rows: list, saved_template: dict = None):
+    """
+    Splits a trailing headerless 4/6/8-digit HSN code merged onto an adjacent GST/Amount cell
+    (e.g. '5.00 30049099', '18.00 21069099') when no explicit HSN column exists yet.
+    """
+    if not headers or not rows:
+        return headers, rows
+    if any(match_column_name(h, saved_template) == "hsnCode" for h in headers):
+        return headers, rows
+
+    pat = re.compile(r"^\s*(\d{1,3}(?:\.\d{1,2})?%?)\s+(\d{4}|\d{6}|\d{8})\s*$")
+    split_col = None
+    for ci in range(len(headers) - 1, -1, -1):
+        vals = [str(r[ci]).strip() for r in rows if ci < len(r) and str(r[ci] or "").strip()]
+        if len(vals) < 2:
+            continue
+        hits = sum(
+            1 for v in vals
+            if (m := pat.match(v)) and int(m.group(2)[:2]) >= 10
+        )
+        if hits / len(vals) >= 0.40:
+            split_col = ci
+            break
+
+    if split_col is None:
+        return headers, rows
+
+    u_name = f"Unnamed_Col_{len(headers)}"
+    new_headers = list(headers[:split_col + 1]) + [u_name] + list(headers[split_col + 1:])
+    new_rows = []
+    for r in rows:
+        row_p = list(r) + [""] * max(0, len(headers) - len(r))
+        val = str(row_p[split_col] or "").strip()
+        m = pat.match(val)
+        if m and int(m.group(2)[:2]) >= 10:
+            row_p[split_col] = m.group(1)
+            new_rows.append(row_p[:split_col + 1] + [m.group(2)] + row_p[split_col + 1:])
+        else:
+            new_rows.append(row_p[:split_col + 1] + [""] + row_p[split_col + 1:])
+    return new_headers, new_rows
+
+
 def extract_image_or_scanned_table(file_input, saved_template: dict = None, debug: bool = False):
     """
-    Extracts line-item table from image files or scanned PDFs using OCR spatial line reconstruction.
+    Extracts line-item table from image files or scanned PDFs using PaddleOCR 2D layout reconstruction.
     """
     if ocr_engine is None:
         return {}, [], {}, []
 
     metadata = extract_invoice_metadata(file_input)
-    
+
     images = []
     is_image = False
     if isinstance(file_input, (str, bytes, os.PathLike)):
@@ -6003,248 +6273,254 @@ def extract_image_or_scanned_table(file_input, saved_template: dict = None, debu
 
     if not is_image:
         try:
-            images = ocr_engine.render_pdf_to_images(file_input)
+            images = ocr_engine.render_pdf_to_images(file_input, dpi=160)
         except Exception as e:
             logger.warning(f"Failed to render scanned PDF pages: {e}")
             return metadata, [], {}, []
 
-    headers = []
-    all_rows = []
-    
-    for img in images:
-        try:
-            ocr_df = ocr_engine.extract_ocr_dataframe_from_image(img)
-            lines = ocr_engine.reconstruct_lines_from_ocr(ocr_df)
-            
-            for line_tokens in lines:
-                if not line_tokens or len(line_tokens) < 3:
-                    continue
-                # Check if this line is header row
-                if not headers and _is_valid_header_row(line_tokens, saved_template):
-                    headers = line_tokens
-                    continue
-                
-                if headers:
-                    if len(line_tokens) < len(headers):
-                        row_cells = line_tokens + [""] * (len(headers) - len(line_tokens))
-                    else:
-                        row_cells = line_tokens[:len(headers)]
-                    
-                    if _is_footer_row(row_cells) or _is_letterhead_row(row_cells):
+    headers, all_rows, columns_coord_info, item_idx, ocr_texts, page_width = _run_paddleocr_pages(
+        file_input, images, saved_template=saved_template, preprocess_photo=True, debug=debug
+    )
+
+    # Enrich metadata from PaddleOCR extracted text if needed
+    if ocr_texts:
+        ocr_meta = extract_invoice_metadata(file_input, ocr_text="\n".join(ocr_texts))
+        for k, v in ocr_meta.items():
+            if v is not None and metadata.get(k) is None:
+                metadata[k] = v
+
+    # Fallback to basic OCR line reconstruction if 2D table engine yielded no rows
+    if not headers or not all_rows:
+        headers = []
+        all_rows = []
+        for img in images:
+            try:
+                ocr_df = ocr_engine.extract_ocr_dataframe_from_image(img)
+                lines = ocr_engine.reconstruct_lines_from_ocr(ocr_df)
+                for line_tokens in lines:
+                    if not line_tokens or len(line_tokens) < 3:
                         continue
-                    if _is_genuine_product_row(row_cells):
-                        all_rows.append(row_cells)
-        except Exception as e:
-            logger.warning(f"Error extracting table from image page: {e}")
+                    if not headers and _is_valid_header_row(line_tokens, saved_template):
+                        headers = line_tokens
+                        continue
+                    if headers:
+                        row_cells = (
+                            line_tokens + [""] * (len(headers) - len(line_tokens))
+                            if len(line_tokens) < len(headers)
+                            else line_tokens[:len(headers)]
+                        )
+                        if _is_footer_row(row_cells) or _is_letterhead_row(row_cells):
+                            continue
+                        if _is_genuine_product_row(row_cells):
+                            all_rows.append(row_cells)
+            except Exception as e:
+                logger.warning(f"Error extracting table from image page: {e}")
 
     # Suppress continuation page artifacts & running subtotals
     if headers and all_rows:
-        all_rows, _ = filter_continuation_header_and_subtotal_rows(all_rows, headers=headers, saved_template=saved_template)
+        all_rows, filtered_log = filter_continuation_header_and_subtotal_rows(
+            all_rows, headers=headers, saved_template=saved_template, item_idx=item_idx
+        )
+        if filtered_log:
+            metadata["continuation_filtered_rows"] = filtered_log
+        headers, all_rows = _split_glued_hsn_columns(headers, all_rows, saved_template=saved_template)
 
     column_mappings = infer_unresolved_column_semantics(
         headers,
         all_rows,
-        columns_coord_info=None,
+        columns_coord_info=columns_coord_info,
         saved_template=saved_template,
         debug=debug,
     )
-    
+
+    all_rows, _ = reconstruct_serial_glued_product_names(
+        headers, all_rows, column_mappings=column_mappings
+    )
+
     # Repair accounting across all extracted rows
-    all_rows = [repair_row_accounting(r, headers, column_mappings) for r in all_rows]
+    if headers and column_mappings and all_rows:
+        all_rows = [repair_row_accounting(r, headers, column_mappings) for r in all_rows]
 
     validation_results = compute_global_validation_and_confidence(
         headers,
-        None,
+        columns_coord_info,
         column_mappings,
         all_rows,
         saved_template=saved_template,
         metadata=metadata,
+        page_width=page_width,
     )
     column_mappings = validation_results["resolved_mappings"]
     metadata["validation"] = validation_results
     metadata["confidence"] = validation_results["document_confidence"]
     metadata["classification"] = validation_results["classification"]
-    
+    metadata["extraction_engine"] = "paddleocr"
+
     return metadata, headers, column_mappings, all_rows
 
 
-def extract_pdf_table(pdf_file, saved_template: dict = None, use_coordinates: bool = True, debug: bool = False):
-    """
-    Extract line-item tables from every page of an invoice PDF or Image.
-
-    Coordinates-First Pipeline:
-    - Checks for image files or scanned PDFs and routes to OCR if detected.
-    - Runs coordinate-aware word extraction on each page.
-    - If coordinate extraction finds clear headers and product rows (conf >= 0.50), uses it.
-    - Otherwise gracefully falls back to multi-pass pdfplumber table extraction.
-    - Automatically repairs row accounting with closed-form constraint solver.
-    """
-    is_image = False
-    if isinstance(pdf_file, (str, bytes, os.PathLike)):
-        str_p = str(pdf_file).lower()
-        if str_p.endswith((".png", ".jpg", ".jpeg", ".tiff", ".bmp")):
-            is_image = True
-
-    if is_image:
-        return extract_image_or_scanned_table(pdf_file, saved_template=saved_template, debug=debug)
-
-    metadata = extract_invoice_metadata(pdf_file)
-
+def _run_pdfplumber_pages(
+    pdf,
+    saved_template: dict = None,
+    use_coordinates: bool = True,
+):
+    """Extracts line-item headers and rows across born-digital PDF pages using pdfplumber."""
     headers = []
     all_rows = []
-    column_mappings = {}
     expected_cols = None
     item_idx = None
     columns_coord_info = None
+    used_coordinates = False
 
-    if hasattr(pdf_file, "seek"):
-        pdf_file.seek(0)
+    for page_idx, page in enumerate(pdf.pages):
+        used_coordinates = False
 
-    try:
-        pdf_ctx = pdfplumber.open(pdf_file)
-    except Exception:
-        # Fallback to OCR for non-standard or image formats
-        return extract_image_or_scanned_table(pdf_file, saved_template=saved_template, debug=debug)
-
-    with pdf_ctx as pdf:
-        if not pdf.pages:
-            return metadata, [], {}, []
-
-
-        for page_idx, page in enumerate(pdf.pages):
-            used_coordinates = False
-
-            # --- 1. Try Coordinate-Aware Extraction ---
-            if use_coordinates:
-                c_hdrs, c_rows, c_conf, c_dbg = extract_coordinate_table(
-                    page,
-                    saved_template=saved_template,
-                    expected_cols=expected_cols,
-                    debug=True,
-                )
-                if c_conf >= COORD_MIN_CONFIDENCE and c_rows:
-                    if expected_cols is None and page_idx == 0:
-                        headers = ensure_named_headers(c_hdrs)
-                        expected_cols = len(headers)
-                        columns_coord_info = c_dbg.get("logical_columns", c_dbg.get("columns", []))
-                        item_idx = None
-                        for i, h in enumerate(headers):
-                            if match_column_name(h, saved_template) == "itemName":
-                                item_idx = i
-                                break
-                        all_rows.extend(c_rows)
-                        used_coordinates = True
-                    elif expected_cols is not None:
-                        # Continuation page: project coordinate rows onto master headers
-                        for r in c_rows:
-                            proj = _project_row_onto_master(r, c_hdrs, headers)
-                            if _is_genuine_product_row(proj, item_idx=item_idx):
-                                all_rows.append(proj)
-                        used_coordinates = True
-
-            if used_coordinates:
-                continue
-
-            # --- 2. Graceful Fallback to Multi-Pass V1 Table Extraction ---
-            tables = _extract_best_tables(
-                page, saved_template, expected_cols=expected_cols
+        if use_coordinates:
+            c_hdrs, c_rows, c_conf, c_dbg = extract_coordinate_table(
+                page,
+                saved_template=saved_template,
+                expected_cols=expected_cols,
+                debug=True,
             )
-            for table in tables:
-                if not table:
-                    continue
-
-                local_header_row = None
-
-                # Page 1: lock master headers
-                if expected_cols is None:
-                    if page_idx > 0:
-                        continue
-
-                    header_row = None
-                    data_start_idx = 0
-                    for idx, row in enumerate(table):
-                        normalized = _normalize_row(row, join_lines=True)
-                        if _is_valid_header_row(normalized, saved_template):
-                            header_row = normalized
-                            data_start_idx = idx + 1
-                            if data_start_idx < len(table):
-                                maybe_sub = _normalize_row(
-                                    table[data_start_idx], join_lines=True
-                                )
-                                has_heavy_digits = any(
-                                    re.search(r"\d{3,}", cell or "")
-                                    for cell in maybe_sub
-                                )
-                                if (
-                                    maybe_sub
-                                    and not has_heavy_digits
-                                    and _row_nonempty_count(maybe_sub) <= 6
-                                ):
-                                    header_row = _merge_subheader_into_headers(
-                                        header_row, maybe_sub
-                                    )
-                                    data_start_idx += 1
-                            break
-
-                    if header_row is None:
-                        continue
-
-                    headers = ensure_named_headers(header_row)
+            if c_conf >= COORD_MIN_CONFIDENCE and c_rows:
+                if expected_cols is None and page_idx == 0:
+                    headers = ensure_named_headers(c_hdrs)
                     expected_cols = len(headers)
+                    columns_coord_info = c_dbg.get("logical_columns", c_dbg.get("columns", []))
                     item_idx = None
                     for i, h in enumerate(headers):
                         if match_column_name(h, saved_template) == "itemName":
                             item_idx = i
                             break
-                    rows_to_process = table[data_start_idx:]
-                else:
-                    rows_to_process = []
-                    for row in table:
-                        if _is_valid_header_row(
-                            _normalize_row(row, join_lines=True), saved_template
-                        ):
-                            local_header_row = _normalize_row(row, join_lines=True)
-                            continue
-                        rows_to_process.append(row)
+                    all_rows.extend(c_rows)
+                    used_coordinates = True
+                elif expected_cols is not None:
+                    for r in c_rows:
+                        proj = _project_row_onto_master(r, c_hdrs, headers)
+                        if _is_genuine_product_row(proj, item_idx=item_idx):
+                            all_rows.append(proj)
+                    used_coordinates = True
 
-                page_rows = []
-                for row in rows_to_process:
-                    normalized = _normalize_row(row, item_idx=item_idx)
-                    joined = _row_joined_text(normalized)
-                    if not joined.strip():
-                        continue
+        if used_coordinates:
+            continue
 
-                    if _is_footer_row(normalized):
+        tables = _extract_best_tables(
+            page, saved_template, expected_cols=expected_cols
+        )
+        for table in tables:
+            if not table:
+                continue
+
+            local_header_row = None
+
+            if expected_cols is None:
+                if page_idx > 0:
+                    continue
+
+                header_row = None
+                data_start_idx = 0
+                for idx, row in enumerate(table):
+                    normalized = _normalize_row(row, join_lines=True)
+                    if _is_valid_header_row(normalized, saved_template):
+                        header_row = normalized
+                        data_start_idx = idx + 1
+                        if data_start_idx < len(table):
+                            maybe_sub = _normalize_row(
+                                table[data_start_idx], join_lines=True
+                            )
+                            has_heavy_digits = any(
+                                re.search(r"\d{3,}", cell or "")
+                                for cell in maybe_sub
+                            )
+                            if (
+                                maybe_sub
+                                and not has_heavy_digits
+                                and _row_nonempty_count(maybe_sub) <= 6
+                            ):
+                                header_row = _merge_subheader_into_headers(
+                                    header_row, maybe_sub
+                                )
+                                data_start_idx += 1
                         break
 
-                    if _is_repeated_header_row(row, saved_template):
-                        if local_header_row is None:
-                            local_header_row = _normalize_row(row, join_lines=True)
+                if header_row is None:
+                    continue
+
+                headers = ensure_named_headers(header_row)
+                expected_cols = len(headers)
+                item_idx = None
+                for i, h in enumerate(headers):
+                    if match_column_name(h, saved_template) == "itemName":
+                        item_idx = i
+                        break
+                rows_to_process = table[data_start_idx:]
+            else:
+                rows_to_process = []
+                for row in table:
+                    if _is_valid_header_row(
+                        _normalize_row(row, join_lines=True), saved_template
+                    ):
+                        local_header_row = _normalize_row(row, join_lines=True)
                         continue
+                    rows_to_process.append(row)
 
-                    if _is_letterhead_row(normalized) or _is_skippable_row(normalized):
-                        continue
+            page_rows = []
+            for row in rows_to_process:
+                normalized = _normalize_row(row, item_idx=item_idx)
+                joined = _row_joined_text(normalized)
+                if not joined.strip():
+                    continue
 
-                    if local_header_row and headers:
-                        normalized = _project_row_onto_master(
-                            normalized, local_header_row, headers
-                        )
-                    elif expected_cols:
-                        normalized = (normalized + [""] * expected_cols)[:expected_cols]
+                if _is_footer_row(normalized):
+                    break
 
-                    if not _is_genuine_product_row(normalized, item_idx=item_idx):
-                        continue
+                if _is_repeated_header_row(row, saved_template):
+                    if local_header_row is None:
+                        local_header_row = _normalize_row(row, join_lines=True)
+                    continue
 
-                    page_rows.append(normalized)
+                if _is_letterhead_row(normalized) or _is_skippable_row(normalized):
+                    continue
 
-                page_rows = _merge_continuation_rows(page_rows, item_idx=item_idx)
-                for row in page_rows:
-                    if _is_genuine_product_row(row, item_idx=item_idx):
-                        all_rows.append(row)
+                if local_header_row and headers:
+                    normalized = _project_row_onto_master(
+                        normalized, local_header_row, headers
+                    )
+                elif expected_cols:
+                    normalized = (normalized + [""] * expected_cols)[:expected_cols]
 
-        # In fallback mode, split text multi-value columns if any
-        if not used_coordinates and headers and all_rows:
-            headers, all_rows, _ = split_text_multi_value_columns(headers, all_rows, saved_template=saved_template)
+                if not _is_genuine_product_row(normalized, item_idx=item_idx):
+                    continue
+
+                page_rows.append(normalized)
+
+            page_rows = _merge_continuation_rows(page_rows, item_idx=item_idx)
+            for row in page_rows:
+                if _is_genuine_product_row(row, item_idx=item_idx):
+                    all_rows.append(row)
+
+    if not used_coordinates and headers and all_rows:
+        headers, all_rows, _ = split_text_multi_value_columns(headers, all_rows, saved_template=saved_template)
+
+    return headers, all_rows, columns_coord_info, item_idx, 612.0
+
+
+def _finalize_table_candidate(
+    base_metadata: dict,
+    headers: list,
+    all_rows: list,
+    columns_coord_info,
+    item_idx,
+    page_width_for_sig: float,
+    extraction_engine_used: str,
+    saved_template: dict = None,
+    debug: bool = False,
+):
+    """Applies continuation filtering, glued-column splits, semantic inference, row math repair, and global validation."""
+    metadata = dict(base_metadata)
+    metadata["extraction_engine"] = extraction_engine_used
+    headers = list(headers or [])
+    all_rows = [list(r) for r in (all_rows or [])]
 
     # Multi-page continuity and running subtotal suppression
     if headers and all_rows:
@@ -6253,6 +6529,7 @@ def extract_pdf_table(pdf_file, saved_template: dict = None, use_coordinates: bo
         )
         if filtered_log:
             metadata["continuation_filtered_rows"] = filtered_log
+        headers, all_rows = _split_glued_hsn_columns(headers, all_rows, saved_template=saved_template)
 
     # --- 3. Generic Dynamic Column Semantic Inference Engine ---
     column_mappings = infer_unresolved_column_semantics(
@@ -6264,9 +6541,39 @@ def extract_pdf_table(pdf_file, saved_template: dict = None, use_coordinates: bo
     )
 
     # --- 3b. Generic SN+product glued-token reconstruction (provenance only; no conf boost) ---
-    all_rows, sn_product_prov = reconstruct_serial_glued_product_names(
+    all_rows, _ = reconstruct_serial_glued_product_names(
         headers, all_rows, column_mappings=column_mappings
     )
+    # Split rare horizontally glued Dis+MFG (e.g. '8 PFI'/'9JOH' -> Dis='8'/'9', MFG='PFI'/'JOH')
+    # and trailing Batch+Expiry (e.g. 'RTC26010112/27' -> Batch='RTC260101', Exp='12/27')
+    if headers and column_mappings and all_rows:
+        _cm_flat = {
+            i: (column_mappings.get(h, {}).get("mapped_to") if isinstance(column_mappings.get(h), dict) else column_mappings.get(h))
+            for i, h in enumerate(headers)
+        }
+        _dis_i = next((i for i, f in _cm_flat.items() if f == "discountPercent"), None)
+        _mfg_i = next((i for i, f in _cm_flat.items() if f == "company"), None)
+        _bat_i = next((i for i, f in _cm_flat.items() if f == "batchNo"), None)
+        _exp_i = next((i for i, f in _cm_flat.items() if f == "expiryDate"), None)
+        for _row in all_rows:
+            if _dis_i is not None and _mfg_i is not None and max(_dis_i, _mfg_i) < len(_row):
+                _dv = str(_row[_dis_i] or "").strip()
+                _mv = str(_row[_mfg_i] or "").strip()
+                _m_dm = re.match(r"^(\d{1,2})\s*([A-Z]{2,5})$", _mv)
+                if _m_dm:
+                    if _dv in ("", "0", "0.0", "0.00"):
+                        _row[_dis_i] = _m_dm.group(1)
+                        _row[_mfg_i] = _m_dm.group(2)
+                    elif _dv == _m_dm.group(1):
+                        _row[_mfg_i] = _m_dm.group(2)
+            if _bat_i is not None and _exp_i is not None and max(_bat_i, _exp_i) < len(_row):
+                _bv = str(_row[_bat_i] or "").strip()
+                _ev = str(_row[_exp_i] or "").strip()
+                _m_be = re.match(r"^([A-Za-z0-9\-]{5,}?)((?:1[0-2]|0?[1-9])/(?:2[4-9]|3\d))$", _bv)
+                if _m_be and not _ev:
+                    _row[_bat_i] = _m_be.group(1)
+                    _row[_exp_i] = _m_be.group(2)
+
     # --- 3c. Closed-Form Mathematical Constraint Solver & Accounting Repair ---
     if headers and column_mappings and all_rows:
         all_rows = [repair_row_accounting(r, headers, column_mappings) for r in all_rows]
@@ -6279,6 +6586,7 @@ def extract_pdf_table(pdf_file, saved_template: dict = None, use_coordinates: bo
         all_rows,
         saved_template=saved_template,
         metadata=metadata,
+        page_width=page_width_for_sig,
     )
     column_mappings = validation_results["resolved_mappings"]
     metadata["validation"] = validation_results
@@ -6287,11 +6595,220 @@ def extract_pdf_table(pdf_file, saved_template: dict = None, use_coordinates: bo
     metadata["layout_signature"] = validation_results["layout_signature"]
     metadata["drift_report"] = validation_results["drift_report"]
 
+    return metadata, headers, column_mappings, all_rows, columns_coord_info
+
+
+def _candidate_quality_score(metadata: dict, headers: list, column_mappings: dict, all_rows: list) -> tuple:
+    """Ranks candidate extractions by validation class, accounting accuracy, reconciliation, and coverage."""
+    val = metadata.get("validation", {})
+    cls = val.get("classification", metadata.get("classification", "UNRESOLVED"))
+    cls_rank = {"AUTO_ACCEPT": 3, "REVIEW_REQUIRED": 2, "UNRESOLVED": 1}.get(cls, 0)
+    crit_err = int(val.get("accounting_summary", {}).get("critical_mismatches", 0) or 0)
+    recon_status = val.get("grand_total_reconciliation", {}).get("reconciliation_status", "")
+    recon_rank = {
+        "RECONCILED_BALANCED": 3,
+        "RECONCILED_WITH_ROUNDING": 2,
+        "NO_INVOICE_SUMMARY_PRESENT": 1,
+        "UNRECONCILED_MISMATCH": 0,
+    }.get(recon_status, 1)
+    mapped_cnt = len({
+        (v.get("mapped_to") if isinstance(v, dict) else v)
+        for v in (column_mappings or {}).values()
+        if (v.get("mapped_to") if isinstance(v, dict) else v)
+    })
+    conf = float(metadata.get("confidence", 0.0) or 0.0)
+    return (cls_rank, -crit_err, recon_rank, 1 if all_rows else 0, mapped_cnt, round(conf, 2), len(all_rows or []))
+
+
+def _needs_paddleocr_recovery(metadata: dict, headers: list, all_rows: list) -> bool:
+    """Determines whether a digital pdfplumber pass should be cross-checked/recovered by PaddleOCR."""
+    if not headers or not all_rows:
+        return True
+    val = metadata.get("validation", {})
+    cls = val.get("classification", metadata.get("classification", "UNRESOLVED"))
+    if cls != "AUTO_ACCEPT":
+        return True
+    crit_err = int(val.get("accounting_summary", {}).get("critical_mismatches", 0) or 0)
+    if crit_err > 0:
+        return True
+    recon_status = val.get("grand_total_reconciliation", {}).get("reconciliation_status", "")
+    if recon_status == "UNRECONCILED_MISMATCH":
+        return True
+    return False
+
+
+def _run_paddleocr_candidate(
+    pdf_file,
+    pdf,
+    base_metadata: dict,
+    engine_label: str,
+    saved_template: dict = None,
+    debug: bool = False,
+):
+    """Renders PDF pages and builds a validated PaddleOCR 2D layout candidate."""
+    if hasattr(pdf_file, "seek"):
+        pdf_file.seek(0)
+    images = ocr_engine.render_pdf_to_images(pdf_file, dpi=180)
+    p_hdrs, p_rows, p_coord, p_item_idx, ocr_texts, p_width = _run_paddleocr_pages(
+        pdf_file,
+        images,
+        saved_template=saved_template,
+        pdf_pages=pdf.pages,
+        preprocess_photo=False,
+        debug=debug,
+    )
+    if not p_hdrs or not p_rows:
+        return None
+    cand_meta = dict(base_metadata)
+    if ocr_texts:
+        ocr_meta = extract_invoice_metadata(pdf_file, ocr_text="\n".join(ocr_texts))
+        for k, v in ocr_meta.items():
+            if v is not None and cand_meta.get(k) is None:
+                cand_meta[k] = v
+    return _finalize_table_candidate(
+        cand_meta,
+        p_hdrs,
+        p_rows,
+        p_coord,
+        p_item_idx,
+        p_width,
+        extraction_engine_used=engine_label,
+        saved_template=saved_template,
+        debug=debug,
+    )
+
+
+def extract_pdf_table(
+    pdf_file,
+    saved_template: dict = None,
+    use_coordinates: bool = True,
+    use_paddleocr: bool = True,
+    debug: bool = False,
+):
+    """
+    Extract line-item tables from every page of an invoice PDF or Image using a Hybrid Smart Router:
+
+    - Images & Scanned PDFs (avg digital text < 40 chars/page): Routed directly to PaddleOCR
+      (PP-OCRv5_mobile_det + en_PP-OCRv5_mobile_rec with OpenCV preprocessing & 2D column lanes,
+      falling back to RapidOCR ONNX / pytesseract if needed).
+    - Born-Digital PDFs: Routed first to fast, exact pdfplumber coordinate/table extraction. If
+      digital extraction yields non-AUTO_ACCEPT confidence, accounting mismatches, grand total
+      mismatch, or empty rows, PaddleOCR 2D vision automatically runs as a recovery pass and the
+      higher-scoring candidate is selected.
+    """
+    is_image = False
+    if isinstance(pdf_file, (str, bytes, os.PathLike)):
+        str_p = str(pdf_file).lower()
+        if str_p.endswith((".png", ".jpg", ".jpeg", ".tiff", ".bmp")):
+            is_image = True
+
+    if is_image:
+        return extract_image_or_scanned_table(pdf_file, saved_template=saved_template, debug=debug)
+
+    base_metadata = extract_invoice_metadata(pdf_file)
+
+    if hasattr(pdf_file, "seek"):
+        pdf_file.seek(0)
+
+    try:
+        pdf_ctx = pdfplumber.open(pdf_file)
+    except Exception:
+        return extract_image_or_scanned_table(pdf_file, saved_template=saved_template, debug=debug)
+
+    with pdf_ctx as pdf:
+        if not pdf.pages:
+            return base_metadata, [], {}, []
+
+        total_digital_chars = sum(len((p.extract_text() or "").strip()) for p in pdf.pages)
+        avg_digital_chars = total_digital_chars / max(1, len(pdf.pages))
+        is_scanned = avg_digital_chars < 40
+        if not is_scanned and ocr_engine is not None:
+            try:
+                is_scanned = bool(ocr_engine.is_scanned_pdf(pdf_file))
+            except Exception:
+                is_scanned = False
+
+        paddle_available = bool(
+            use_paddleocr and ocr_engine is not None and paddle_table_engine is not None
+        )
+
+        best_candidate = None
+
+        if is_scanned and paddle_available:
+            # --- Scanned / Image-Only PDF Path: PaddleOCR Primary ---
+            try:
+                best_candidate = _run_paddleocr_candidate(
+                    pdf_file,
+                    pdf,
+                    base_metadata,
+                    engine_label="paddleocr_primary",
+                    saved_template=saved_template,
+                    debug=debug,
+                )
+            except Exception as e:
+                logger.warning(f"PaddleOCR scanned PDF extraction fallback triggered: {e}")
+
+            if best_candidate is None:
+                d_hdrs, d_rows, d_coord, d_item_idx, d_width = _run_pdfplumber_pages(
+                    pdf, saved_template=saved_template, use_coordinates=use_coordinates
+                )
+                best_candidate = _finalize_table_candidate(
+                    base_metadata,
+                    d_hdrs,
+                    d_rows,
+                    d_coord,
+                    d_item_idx,
+                    d_width,
+                    extraction_engine_used="pdfplumber_fallback",
+                    saved_template=saved_template,
+                    debug=debug,
+                )
+        else:
+            # --- Born-Digital PDF Path: pdfplumber First -> PaddleOCR Hybrid Recovery ---
+            d_hdrs, d_rows, d_coord, d_item_idx, d_width = _run_pdfplumber_pages(
+                pdf, saved_template=saved_template, use_coordinates=use_coordinates
+            )
+            digital_candidate = _finalize_table_candidate(
+                base_metadata,
+                d_hdrs,
+                d_rows,
+                d_coord,
+                d_item_idx,
+                d_width,
+                extraction_engine_used="pdfplumber_digital",
+                saved_template=saved_template,
+                debug=debug,
+            )
+            best_candidate = digital_candidate
+
+            if paddle_available and _needs_paddleocr_recovery(
+                digital_candidate[0], digital_candidate[1], digital_candidate[3]
+            ):
+                try:
+                    paddle_candidate = _run_paddleocr_candidate(
+                        pdf_file,
+                        pdf,
+                        base_metadata,
+                        engine_label="paddleocr_hybrid_recovery",
+                        saved_template=saved_template,
+                        debug=debug,
+                    )
+                    if paddle_candidate is not None and (
+                        _candidate_quality_score(*paddle_candidate[:4])
+                        > _candidate_quality_score(*digital_candidate[:4])
+                    ):
+                        best_candidate = paddle_candidate
+                except Exception as e:
+                    logger.warning(f"PaddleOCR hybrid recovery skipped after error: {e}")
+
+    metadata, headers, column_mappings, all_rows, columns_coord_info = best_candidate
+    validation_results = metadata.get("validation", {})
+
     # --- 5. Prompt 7: Update Supplier Profile Memory on Validated AUTO_ACCEPT ---
     supplier_name = metadata.get("supplier_name")
     supplier_gstin = metadata.get("supplier_gstin")
     supplier_key = supplier_name or supplier_gstin
-    
+
     profile_memory_action = update_supplier_profile_memory(
         supplier_key=supplier_key,
         supplier_name=supplier_name,

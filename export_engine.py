@@ -86,7 +86,7 @@ def export_to_formatted_excel(
     # 1. Title Banner
     ws.merge_cells("A1:H1")
     title_cell = ws["A1"]
-    title_cell.value = "MEDIANSTRA PHARMA PURCHASE INVOICE"
+    title_cell.value = "MEDIASTRA PHARMA PURCHASE INVOICE"
     title_cell.font = TITLE_FONT
     title_cell.alignment = Alignment(vertical="center")
     ws.row_dimensions[1].height = 28

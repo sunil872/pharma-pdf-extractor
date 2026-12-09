@@ -474,7 +474,10 @@ def export_batch_results(
     # Reorder columns to place document metadata first, followed by canonical columns
     meta_cols = ["batch_id", "document_id", "filename", "file_hash", "supplier_name", "supplier_gstin", "decision", "confidence"]
     existing_cols = list(df.columns)
-    ordered_cols = [c for c in meta_cols if c in existing_cols] + [c for c in existing_cols if c not in meta_cols]
+    ordered_cols = [c for c in meta_cols if c in existing_cols] + [
+        c for c in existing_cols
+        if c not in meta_cols and not str(c).startswith("_") and c != "validation_discrepancies"
+    ]
     if not df.empty:
         df = df[ordered_cols]
 

@@ -15,8 +15,9 @@ This repository contains **MediAstra**, a specialized AI/ML and heuristic extrac
 
 ## 🛠️ Technology Stack & Tools
 
-- **Core Extraction**: Python 3.11+, `pdfplumber`, `rapidfuzz`, `pandas`, `pydantic`.
-- **UI & Review Interface**: Streamlit (`app.py`) with custom CSS layout preview, interactive column mapper, and review validation.
+- **Core Extraction**: Python 3.11+, `pdfplumber`, `paddleocr` (`PP-OCRv5` + `paddlepaddle`), `paddle_table_engine.py`, `ocr_engine.py` (with `rapidocr-onnxruntime` fallback), `rapidfuzz`, `pandas`, `pydantic`.
+- **UI & Review Interface**: Streamlit (`app.py`) with custom CSS layout preview, interactive column mapper, hot-folder watcher, and review validation.
+- **Routing Strategy**: Hybrid Document Router in `extractor.py` — fast exact `pdfplumber` coordinates first for born-digital PDFs (with automatic `PaddleOCR` recovery when validation flags mismatches/low confidence) and `PaddleOCR` 2D vision + OpenCV preprocessing as primary for scanned PDFs and camera photos.
 - **Layout Memory**: Dual JSON/SQLite persistence (`storage/database.py`, `storage/repositories.py`, `supplier_profiles.json`) keyed by distributor GSTIN.
 - **Batch Processing**: `batch_processor.py` for parallel/bulk directory ingestion and accuracy benchmarking.
 - **Token-Saving Markdown Tool**: `scripts/file_to_md.py` & `.agents/skills/file-to-md/` for converting any incoming format to token-efficient Markdown.

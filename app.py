@@ -507,7 +507,10 @@ def build_clean_dataframe(headers, all_rows, confirmed_mappings=None, fallback_c
 
     # Note: Destructive deduplication removed to protect legitimate duplicate invoice lines
     ordered = [c for c in PREVIEW_COLUMN_ORDER if c in clean_df.columns]
-    extras = [c for c in clean_df.columns if c not in ordered and not c.startswith("_")]
+    extras = [
+        c for c in clean_df.columns
+        if c not in ordered and not c.startswith("_") and c != "validation_discrepancies"
+    ]
     return clean_df[ordered + extras]
 
 
@@ -823,6 +826,15 @@ if uploaded_file is not None:
     col3.metric("Invoice Date", metadata.get("invoice_date") or "—")
     status_label = f"{doc_status} ({format_percentage(doc_conf, 0)})"
     col4.metric("Engine Confidence", status_label)
+    active_engine = metadata.get("extraction_engine", "paddleocr")
+    engine_labels = {
+        "pdfplumber_digital": "Digital PDF Coordinates (pdfplumber)",
+        "paddleocr_primary": "PaddleOCR 2D Vision (PP-OCRv5) + OpenCV",
+        "paddleocr": "PaddleOCR 2D Vision (PP-OCRv5) + OpenCV",
+        "paddleocr_hybrid_recovery": "Hybrid Recovery: PaddleOCR 2D Vision (auto-triggered from digital pass)",
+        "pdfplumber_fallback": "pdfplumber (OCR Fallback)",
+    }
+    st.caption(f"Extraction Engine: **{engine_labels.get(active_engine, active_engine)}**")
 
     # Persist edited name into metadata used for templates + JSON export.
     metadata = dict(metadata)

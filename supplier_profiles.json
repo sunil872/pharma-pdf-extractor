@@ -1,5 +1,5 @@
 {
-  "version": 2588,
+  "version": 2679,
   "profiles": {
     "36BIXPR6113F1ZU": {
       "supplier_identity": "36BIXPR6113F1ZU",
@@ -446,10 +446,10 @@
       "supplier_key": "SUNIL MEDICARE",
       "supplier_name": "SUNIL MEDICARE",
       "gstin": null,
-      "successful_document_count": 93,
+      "successful_document_count": 101,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-06T19:03:25.305398",
+      "last_seen": "2026-12-09T14:34:50.196017",
       "profile_confidence": 0.9,
       "layout_profiles": {
         "layout_dd25c8bec5656bb2": {
@@ -687,8 +687,8 @@
           },
           "field_reliability": {
             "quantity": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -696,8 +696,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -705,8 +705,8 @@
               "reliability_score": 1.0
             },
             "company": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -714,8 +714,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -723,8 +723,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -732,8 +732,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -741,8 +741,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -750,8 +750,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -759,8 +759,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -768,8 +768,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 1,
               "contradiction_count": 0,
@@ -777,8 +777,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -786,8 +786,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 1,
               "contradiction_count": 0,
@@ -795,8 +795,8 @@
               "reliability_score": 1.0
             },
             "taxableAmount": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -804,8 +804,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -813,8 +813,8 @@
               "reliability_score": 1.0
             },
             "netAmount": {
-              "observed_count": 92,
-              "algorithm_confirmed_count": 92,
+              "observed_count": 100,
+              "algorithm_confirmed_count": 100,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -834,12 +834,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 92,
+          "successful_document_count": 100,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-09-16T14:08:45.658101",
-          "last_seen": "2026-10-06T19:03:25.305398"
+          "last_seen": "2026-12-09T14:34:50.196017"
         }
       }
     },
@@ -848,10 +848,10 @@
       "supplier_key": "MOHIT PHARMA",
       "supplier_name": "MOHIT PHARMA",
       "gstin": null,
-      "successful_document_count": 977,
+      "successful_document_count": 983,
       "reviewed_document_count": 1,
       "failure_document_count": 0,
-      "last_seen": "2026-10-08T19:03:05.147960",
+      "last_seen": "2026-12-09T14:34:12.110953",
       "profile_confidence": 0.9,
       "layout_profiles": {
         "layout_97c3a05572717fb3": {
@@ -1063,8 +1063,8 @@
           },
           "field_reliability": {
             "quantity": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1072,8 +1072,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1081,8 +1081,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1090,8 +1090,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 101,
-              "algorithm_confirmed_count": 101,
+              "observed_count": 107,
+              "algorithm_confirmed_count": 107,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1099,8 +1099,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1108,8 +1108,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1117,8 +1117,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1126,8 +1126,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1135,8 +1135,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1144,8 +1144,8 @@
               "reliability_score": 1.0
             },
             "sgstPercent": {
-              "observed_count": 102,
-              "algorithm_confirmed_count": 102,
+              "observed_count": 108,
+              "algorithm_confirmed_count": 108,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1153,8 +1153,8 @@
               "reliability_score": 1.0
             },
             "cgstPercent": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1162,8 +1162,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 181,
-              "algorithm_confirmed_count": 181,
+              "observed_count": 187,
+              "algorithm_confirmed_count": 187,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1201,12 +1201,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 181,
+          "successful_document_count": 187,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-09-16T14:05:42.316134",
-          "last_seen": "2026-10-08T19:03:05.147960"
+          "last_seen": "2026-12-09T14:34:12.110953"
         },
         "layout_v3_d68517c5921885f3": {
           "layout_id": "layout_v3_d68517c5921885f3",
@@ -1377,10 +1377,10 @@
       "supplier_key": "GAJANAND MEDICAL AGENCIES",
       "supplier_name": "GAJANAND MEDICAL AGENCIES",
       "gstin": null,
-      "successful_document_count": 483,
+      "successful_document_count": 486,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-08T19:35:05.700942",
+      "last_seen": "2026-12-09T14:34:15.376376",
       "profile_confidence": 0.9,
       "layout_profiles": {
         "layout_b0c9bec104a5c8e8": {
@@ -1420,100 +1420,100 @@
           },
           "field_reliability": {
             "rate": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "itemName": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "pack": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "quantity": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "freeQuantity": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "batchNo": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "expiryDate": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "mrp": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "amount": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "gstPercent": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "hsnCode": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             },
             "company": {
-              "observed_count": 433,
+              "observed_count": 436,
               "confirmed_count": 1,
               "inferred_count": 0,
               "contradiction_count": 0,
               "reliability_score": 1.0,
-              "algorithm_confirmed_count": 430
+              "algorithm_confirmed_count": 433
             }
           },
           "multi_value_patterns": {},
@@ -1528,11 +1528,11 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 433,
+          "successful_document_count": 436,
           "review_count": 0,
           "failure_count": 0,
           "created_at": "2026-09-11T14:14:49.164729",
-          "last_seen": "2026-10-08T19:35:05.700942"
+          "last_seen": "2026-12-09T14:34:15.376376"
         },
         "layout_v2_80c3045a72ce7b01": {
           "layout_id": "layout_v2_80c3045a72ce7b01",
@@ -1725,10 +1725,10 @@
       "supplier_key": "CAPITA MediHub",
       "supplier_name": "CAPITA MediHub",
       "gstin": null,
-      "successful_document_count": 725,
+      "successful_document_count": 728,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-08T19:02:43.925281",
+      "last_seen": "2026-12-09T14:34:45.227140",
       "profile_confidence": 0.9,
       "layout_profiles": {
         "layout_918e9a835840eb96": {
@@ -1943,8 +1943,8 @@
           },
           "field_reliability": {
             "itemName": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1952,8 +1952,8 @@
               "reliability_score": 1.0
             },
             "quantity": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1961,8 +1961,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1970,8 +1970,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1979,8 +1979,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1988,8 +1988,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -1997,8 +1997,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 1,
               "contradiction_count": 0,
@@ -2006,8 +2006,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 1,
               "contradiction_count": 0,
@@ -2015,8 +2015,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2024,8 +2024,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2033,8 +2033,8 @@
               "reliability_score": 1.0
             },
             "company": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2042,8 +2042,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 121,
-              "algorithm_confirmed_count": 121,
+              "observed_count": 124,
+              "algorithm_confirmed_count": 124,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2063,12 +2063,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 121,
+          "successful_document_count": 124,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-09-16T14:08:42.636313",
-          "last_seen": "2026-10-08T19:02:43.925281"
+          "last_seen": "2026-12-09T14:34:45.227140"
         }
       }
     },
@@ -2077,10 +2077,10 @@
       "supplier_key": "SRI HARSHA PHARMA",
       "supplier_name": "SRI HARSHA PHARMA",
       "gstin": "36BIXPR6113F1ZU",
-      "successful_document_count": 296,
+      "successful_document_count": 305,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-09T11:36:23.083782",
+      "last_seen": "2026-12-09T14:34:55.821855",
       "profile_confidence": 0.96,
       "layout_profiles": {
         "layout_v1_8791df4bb2726ab0": {
@@ -2143,8 +2143,8 @@
           },
           "field_reliability": {
             "quantity": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2152,8 +2152,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 287,
-              "algorithm_confirmed_count": 287,
+              "observed_count": 296,
+              "algorithm_confirmed_count": 296,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2161,8 +2161,8 @@
               "reliability_score": 1.0
             },
             "company": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2170,8 +2170,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2179,8 +2179,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2188,8 +2188,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2197,8 +2197,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2206,8 +2206,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2215,8 +2215,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2224,8 +2224,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2233,8 +2233,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2242,8 +2242,8 @@
               "reliability_score": 1.0
             },
             "sgstPercent": {
-              "observed_count": 276,
-              "algorithm_confirmed_count": 276,
+              "observed_count": 285,
+              "algorithm_confirmed_count": 285,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2251,8 +2251,8 @@
               "reliability_score": 1.0
             },
             "cgstPercent": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2260,8 +2260,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2269,8 +2269,8 @@
               "reliability_score": 1.0
             },
             "netAmount": {
-              "observed_count": 296,
-              "algorithm_confirmed_count": 296,
+              "observed_count": 305,
+              "algorithm_confirmed_count": 305,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2299,12 +2299,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 296,
+          "successful_document_count": 305,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-09-11T16:52:21.623736",
-          "last_seen": "2026-10-09T11:36:23.083782"
+          "last_seen": "2026-12-09T14:34:55.821855"
         }
       }
     },
@@ -2313,10 +2313,10 @@
       "supplier_key": "PASHUPATI MEDICAL DISTRIBUTORS",
       "supplier_name": "PASHUPATI MEDICAL DISTRIBUTORS",
       "gstin": "36CGBPA3297A1ZW",
-      "successful_document_count": 8,
+      "successful_document_count": 11,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-06T19:26:54.928044",
+      "last_seen": "2026-12-09T14:34:14.124503",
       "profile_confidence": 0.91,
       "layout_profiles": {
         "layout_v1_389ba0565bb322c1": {
@@ -2376,8 +2376,8 @@
           },
           "field_reliability": {
             "company": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2385,8 +2385,8 @@
               "reliability_score": 1.0
             },
             "quantity": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2394,8 +2394,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2403,8 +2403,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2412,8 +2412,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2421,8 +2421,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2430,8 +2430,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2439,8 +2439,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2448,8 +2448,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2457,8 +2457,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2466,8 +2466,8 @@
               "reliability_score": 1.0
             },
             "taxableAmount": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2475,8 +2475,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2484,8 +2484,8 @@
               "reliability_score": 1.0
             },
             "netAmount": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2493,8 +2493,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 8,
-              "algorithm_confirmed_count": 8,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2502,8 +2502,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 4,
-              "algorithm_confirmed_count": 4,
+              "observed_count": 7,
+              "algorithm_confirmed_count": 7,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2523,12 +2523,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 8,
+          "successful_document_count": 11,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-09-11T19:17:35.846923",
-          "last_seen": "2026-10-06T19:26:54.928044"
+          "last_seen": "2026-12-09T14:34:14.124503"
         }
       }
     },
@@ -2537,10 +2537,10 @@
       "supplier_key": "BALAJI PHARMA DISTRIBUTORS",
       "supplier_name": "BALAJI PHARMA DISTRIBUTORS",
       "gstin": "36AAEFB0807C1Z5",
-      "successful_document_count": 2,
+      "successful_document_count": 8,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-05T19:24:29.158855",
+      "last_seen": "2026-12-09T14:34:27.927648",
       "profile_confidence": 0.98,
       "layout_profiles": {
         "layout_v1_6eb99b4fc1088a4e": {
@@ -2591,8 +2591,8 @@
           },
           "field_reliability": {
             "hsnCode": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2600,8 +2600,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2609,8 +2609,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2618,8 +2618,8 @@
               "reliability_score": 1.0
             },
             "company": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2627,8 +2627,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2636,8 +2636,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2645,8 +2645,8 @@
               "reliability_score": 1.0
             },
             "quantity": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2654,8 +2654,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2663,8 +2663,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2672,8 +2672,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2681,8 +2681,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2690,8 +2690,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 2,
-              "algorithm_confirmed_count": 2,
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2711,12 +2711,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 2,
+          "successful_document_count": 8,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-10-05T19:21:40.905858",
-          "last_seen": "2026-10-05T19:24:29.158855"
+          "last_seen": "2026-12-09T14:34:27.927648"
         }
       }
     },
@@ -2725,10 +2725,10 @@
       "supplier_key": "PRAPTI MEDICARE",
       "supplier_name": "PRAPTI MEDICARE",
       "gstin": "36AASFP4005A1ZJ",
-      "successful_document_count": 15,
+      "successful_document_count": 37,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-09T11:32:40.188622",
+      "last_seen": "2026-12-09T14:34:18.032630",
       "profile_confidence": 0.92,
       "layout_profiles": {
         "layout_v1_1d880f8b2cb0fbff": {
@@ -2794,8 +2794,8 @@
           },
           "field_reliability": {
             "quantity": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2803,8 +2803,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2812,8 +2812,8 @@
               "reliability_score": 1.0
             },
             "company": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2821,8 +2821,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2830,8 +2830,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2839,8 +2839,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2848,8 +2848,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2857,8 +2857,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2866,8 +2866,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2875,8 +2875,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2884,8 +2884,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2893,8 +2893,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 37,
+              "algorithm_confirmed_count": 37,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -2902,8 +2902,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 15,
-              "algorithm_confirmed_count": 15,
+              "observed_count": 35,
+              "algorithm_confirmed_count": 35,
               "human_confirmed_count": 0,
               "inferred_count": 1,
               "contradiction_count": 0,
@@ -2923,12 +2923,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 15,
+          "successful_document_count": 37,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-10-06T18:08:39.885066",
-          "last_seen": "2026-10-09T11:32:40.188622"
+          "last_seen": "2026-12-09T14:34:18.032630"
         }
       }
     },
@@ -2937,10 +2937,10 @@
       "supplier_key": "SHRI AJAY MEDICAL AGENCIES",
       "supplier_name": "SHRI AJAY MEDICAL AGENCIES",
       "gstin": "36ACUFS2399N1ZY",
-      "successful_document_count": 6,
+      "successful_document_count": 9,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-08T14:36:51.694084",
+      "last_seen": "2026-12-09T14:34:42.343226",
       "profile_confidence": 0.95,
       "layout_profiles": {
         "layout_v1_ccf909025f71ad41": {
@@ -3000,8 +3000,8 @@
           },
           "field_reliability": {
             "company": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3009,8 +3009,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3018,8 +3018,8 @@
               "reliability_score": 1.0
             },
             "quantity": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3027,8 +3027,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3036,8 +3036,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3045,8 +3045,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3054,8 +3054,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3063,8 +3063,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3072,8 +3072,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3081,8 +3081,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3090,8 +3090,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3099,8 +3099,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3108,8 +3108,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 6,
-              "algorithm_confirmed_count": 6,
+              "observed_count": 9,
+              "algorithm_confirmed_count": 9,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3129,12 +3129,12 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 6,
+          "successful_document_count": 9,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-10-06T18:20:35.154320",
-          "last_seen": "2026-10-08T14:36:51.694084"
+          "last_seen": "2026-12-09T14:34:42.343226"
         }
       }
     },
@@ -3143,10 +3143,10 @@
       "supplier_key": "JP LOGISTICS",
       "supplier_name": "JP LOGISTICS",
       "gstin": "36ABLPA4990K1ZB",
-      "successful_document_count": 7,
+      "successful_document_count": 12,
       "reviewed_document_count": 0,
       "failure_document_count": 0,
-      "last_seen": "2026-10-09T11:48:22.490910",
+      "last_seen": "2026-12-09T14:34:21.472628",
       "profile_confidence": 0.91,
       "layout_profiles": {
         "layout_v1_29e6a9e9ca40e598": {
@@ -3221,8 +3221,8 @@
           },
           "field_reliability": {
             "company": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3230,8 +3230,8 @@
               "reliability_score": 1.0
             },
             "quantity": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3239,8 +3239,8 @@
               "reliability_score": 1.0
             },
             "freeQuantity": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3248,8 +3248,8 @@
               "reliability_score": 1.0
             },
             "itemName": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3257,8 +3257,8 @@
               "reliability_score": 1.0
             },
             "pack": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3266,8 +3266,8 @@
               "reliability_score": 1.0
             },
             "batchNo": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3275,8 +3275,8 @@
               "reliability_score": 1.0
             },
             "expiryDate": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3284,8 +3284,8 @@
               "reliability_score": 1.0
             },
             "mrp": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3293,8 +3293,8 @@
               "reliability_score": 1.0
             },
             "rate": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3302,8 +3302,8 @@
               "reliability_score": 1.0
             },
             "amount": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3311,8 +3311,8 @@
               "reliability_score": 1.0
             },
             "discountPercent": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3320,8 +3320,8 @@
               "reliability_score": 1.0
             },
             "hsnCode": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3329,8 +3329,8 @@
               "reliability_score": 1.0
             },
             "gstPercent": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3338,8 +3338,8 @@
               "reliability_score": 1.0
             },
             "netAmount": {
-              "observed_count": 7,
-              "algorithm_confirmed_count": 7,
+              "observed_count": 11,
+              "algorithm_confirmed_count": 11,
               "human_confirmed_count": 0,
               "inferred_count": 0,
               "contradiction_count": 0,
@@ -3359,12 +3359,1204 @@
             "rate",
             "amount"
           ],
-          "successful_document_count": 7,
+          "successful_document_count": 11,
           "review_count": 0,
           "failure_count": 0,
           "review_history": [],
           "created_at": "2026-10-06T18:25:46.974608",
-          "last_seen": "2026-10-09T11:48:22.490910"
+          "last_seen": "2026-12-09T14:34:21.472628"
+        },
+        "layout_v2_a0812d64c5546ad9": {
+          "layout_id": "layout_v2_a0812d64c5546ad9",
+          "layout_signature": "a0812d64c5546ad9",
+          "header_sequence": [
+            "Mfac/",
+            "Rack No",
+            "Quantity",
+            "Item Description",
+            "Old R.Mar MRP",
+            "Pack",
+            "Batch",
+            "Exp",
+            "M.R.P",
+            "PTR",
+            "RATE",
+            "AMOUNT",
+            "DIS",
+            "HSN /SAC",
+            "GST",
+            "Amt",
+            "Net Value"
+          ],
+          "logical_column_count": 17,
+          "relative_column_positions": [
+            0.064,
+            0.154,
+            0.327,
+            0.545,
+            1.217,
+            1.478,
+            1.614,
+            1.861,
+            2.003,
+            2.167,
+            2.328,
+            2.488,
+            2.676,
+            2.717,
+            2.934,
+            3.003,
+            3.132
+          ],
+          "semantic_mapping": {
+            "Mfac/": "company",
+            "Rack No": null,
+            "Quantity": "quantity",
+            "Item Description": "itemName",
+            "Old R.Mar MRP": null,
+            "Pack": "pack",
+            "Batch": "batchNo",
+            "Exp": "expiryDate",
+            "M.R.P": "mrp",
+            "PTR": null,
+            "RATE": "rate",
+            "AMOUNT": "amount",
+            "DIS": "discountPercent",
+            "HSN /SAC": "hsnCode",
+            "GST": "gstPercent",
+            "Amt": null,
+            "Net Value": "netAmount"
+          },
+          "field_reliability": {
+            "company": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "quantity": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "itemName": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "pack": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "batchNo": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "expiryDate": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "mrp": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "rate": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "amount": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "discountPercent": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "hsnCode": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "gstPercent": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "netAmount": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            }
+          },
+          "multi_value_patterns": {},
+          "known_optional_fields": [
+            "hsnCode",
+            "discountPercent",
+            "freeQuantity"
+          ],
+          "known_required_fields": [
+            "itemName",
+            "quantity",
+            "rate",
+            "amount"
+          ],
+          "successful_document_count": 1,
+          "review_count": 0,
+          "failure_count": 0,
+          "review_history": [],
+          "created_at": "2026-12-09T13:53:54.261131",
+          "last_seen": "2026-12-09T13:53:54.261131"
+        }
+      }
+    },
+    "SWATHI PHARMA": {
+      "supplier_identity": "SWATHI PHARMA",
+      "supplier_key": "SWATHI PHARMA",
+      "supplier_name": "SWATHI PHARMA",
+      "gstin": "36ACNFS8856K1Z5",
+      "successful_document_count": 4,
+      "reviewed_document_count": 0,
+      "failure_document_count": 0,
+      "last_seen": "2026-12-09T14:33:36.688031",
+      "profile_confidence": 0.87,
+      "layout_profiles": {
+        "layout_v1_ab4d0a5944ceb875": {
+          "layout_id": "layout_v1_ab4d0a5944ceb875",
+          "layout_signature": "ab4d0a5944ceb875",
+          "header_sequence": [
+            "Mfacl",
+            "Rack No",
+            "Quantity",
+            "Pack",
+            "Item Description",
+            "M.R.P",
+            "DIS",
+            "Sch %",
+            "Batch",
+            "Exp",
+            "PTR",
+            "RATE",
+            "AMOUNT",
+            "GST",
+            "Amt",
+            "Net Value",
+            "HSN /SAC"
+          ],
+          "logical_column_count": 17,
+          "relative_column_positions": [
+            0.062,
+            0.209,
+            0.309,
+            0.562,
+            0.707,
+            1.48,
+            1.652,
+            1.782,
+            1.812,
+            2.065,
+            2.252,
+            2.408,
+            2.568,
+            2.744,
+            2.823,
+            2.967,
+            3.072
+          ],
+          "semantic_mapping": {
+            "Mfacl": "company",
+            "Rack No": null,
+            "Quantity": "quantity",
+            "Pack": "pack",
+            "Item Description": "itemName",
+            "M.R.P": "mrp",
+            "DIS": "discountPercent",
+            "Sch %": null,
+            "Batch": "batchNo",
+            "Exp": "expiryDate",
+            "PTR": null,
+            "RATE": "rate",
+            "AMOUNT": "amount",
+            "GST": "gstPercent",
+            "Amt": null,
+            "Net Value": "netAmount",
+            "HSN /SAC": "hsnCode"
+          },
+          "field_reliability": {
+            "company": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "quantity": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "pack": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "itemName": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "mrp": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "discountPercent": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "batchNo": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "expiryDate": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "rate": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "amount": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "gstPercent": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "netAmount": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "hsnCode": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            }
+          },
+          "multi_value_patterns": {},
+          "known_optional_fields": [
+            "hsnCode",
+            "discountPercent",
+            "freeQuantity"
+          ],
+          "known_required_fields": [
+            "itemName",
+            "quantity",
+            "rate",
+            "amount"
+          ],
+          "successful_document_count": 1,
+          "review_count": 0,
+          "failure_count": 0,
+          "review_history": [],
+          "created_at": "2026-12-07T19:33:06.081599",
+          "last_seen": "2026-12-07T19:33:06.081599"
+        },
+        "layout_v2_f521f6290f421ffd": {
+          "layout_id": "layout_v2_f521f6290f421ffd",
+          "layout_signature": "f521f6290f421ffd",
+          "header_sequence": [
+            "Mfac/ MktBy",
+            "Rack No",
+            "Billed",
+            "Free",
+            "Pack",
+            "ItemDescription",
+            "M.R.P",
+            "DIS",
+            "Sch%",
+            "Batch",
+            "Exp Date",
+            "PTR",
+            "RATE",
+            "AMOUNT",
+            "GST Rate",
+            "Amt",
+            "Net",
+            "Value",
+            "HSN/SAC Code"
+          ],
+          "logical_column_count": 19,
+          "relative_column_positions": [
+            0.027,
+            0.075,
+            0.125,
+            0.179,
+            0.229,
+            0.286,
+            0.591,
+            0.662,
+            0.695,
+            0.743,
+            0.848,
+            0.892,
+            0.964,
+            1.028,
+            1.099,
+            1.128,
+            1.187,
+            1.204,
+            1.248
+          ],
+          "semantic_mapping": {
+            "Mfac/ MktBy": "company",
+            "Rack No": null,
+            "Billed": "quantity",
+            "Free": "freeQuantity",
+            "Pack": "pack",
+            "ItemDescription": "itemName",
+            "M.R.P": "mrp",
+            "DIS": "discountPercent",
+            "Sch%": null,
+            "Batch": "batchNo",
+            "Exp Date": "expiryDate",
+            "PTR": null,
+            "RATE": "rate",
+            "AMOUNT": "amount",
+            "GST Rate": "gstPercent",
+            "Amt": null,
+            "Net": "netAmount",
+            "Value": null,
+            "HSN/SAC Code": "hsnCode"
+          },
+          "field_reliability": {
+            "company": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "quantity": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "freeQuantity": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "pack": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "itemName": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "mrp": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "discountPercent": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "batchNo": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "expiryDate": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "rate": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "amount": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "gstPercent": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "netAmount": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "hsnCode": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            }
+          },
+          "multi_value_patterns": {},
+          "known_optional_fields": [
+            "hsnCode",
+            "discountPercent",
+            "freeQuantity"
+          ],
+          "known_required_fields": [
+            "itemName",
+            "quantity",
+            "rate",
+            "amount"
+          ],
+          "successful_document_count": 3,
+          "review_count": 0,
+          "failure_count": 0,
+          "review_history": [],
+          "created_at": "2026-12-09T14:03:00.624059",
+          "last_seen": "2026-12-09T14:33:36.688031"
+        }
+      }
+    },
+    "SRI VENKATESHWARA AGENCIES": {
+      "supplier_identity": "SRI VENKATESHWARA AGENCIES",
+      "supplier_key": "SRI VENKATESHWARA AGENCIES",
+      "supplier_name": "SRI VENKATESHWARA AGENCIES",
+      "gstin": "36AFZPG8251K1ZP",
+      "successful_document_count": 8,
+      "reviewed_document_count": 0,
+      "failure_document_count": 0,
+      "last_seen": "2026-12-09T14:34:39.768573",
+      "profile_confidence": 0.91,
+      "layout_profiles": {
+        "layout_v1_6e9cc308e30e4a49": {
+          "layout_id": "layout_v1_6e9cc308e30e4a49",
+          "layout_signature": "6e9cc308e30e4a49",
+          "header_sequence": [
+            "Old_MRP",
+            "PRODUCTNAME",
+            "PACK",
+            "BATCH",
+            "EXP",
+            "QTY",
+            "FR",
+            "RATE",
+            "AMOUNT",
+            "M.R.P",
+            "DIS%",
+            "GST%"
+          ],
+          "logical_column_count": 12,
+          "relative_column_positions": [
+            0.0,
+            0.074,
+            0.268,
+            0.324,
+            0.422,
+            0.51,
+            0.564,
+            0.608,
+            0.686,
+            0.775,
+            0.848,
+            0.902
+          ],
+          "semantic_mapping": {
+            "Old_MRP": null,
+            "PRODUCTNAME": "itemName",
+            "PACK": "pack",
+            "BATCH": "batchNo",
+            "EXP": "expiryDate",
+            "QTY": "quantity",
+            "FR": "freeQuantity",
+            "RATE": "rate",
+            "AMOUNT": "amount",
+            "M.R.P": "mrp",
+            "DIS%": "discountPercent",
+            "GST%": "gstPercent"
+          },
+          "field_reliability": {
+            "itemName": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "pack": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "batchNo": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "expiryDate": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "quantity": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "freeQuantity": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "rate": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "amount": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "mrp": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "discountPercent": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "gstPercent": {
+              "observed_count": 8,
+              "algorithm_confirmed_count": 8,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            }
+          },
+          "multi_value_patterns": {},
+          "known_optional_fields": [
+            "hsnCode",
+            "discountPercent",
+            "freeQuantity"
+          ],
+          "known_required_fields": [
+            "itemName",
+            "quantity",
+            "rate",
+            "amount"
+          ],
+          "successful_document_count": 8,
+          "review_count": 0,
+          "failure_count": 0,
+          "review_history": [],
+          "created_at": "2026-12-09T14:03:30.522568",
+          "last_seen": "2026-12-09T14:34:39.768573"
+        }
+      }
+    },
+    "DIVYA PHARMA DISTRIBUTORSDIVYA PHARMA DISTRIBUTORS": {
+      "supplier_identity": "DIVYA PHARMA DISTRIBUTORSDIVYA PHARMA DISTRIBUTORS",
+      "supplier_key": "DIVYA PHARMA DISTRIBUTORSDIVYA PHARMA DISTRIBUTORS",
+      "supplier_name": "DIVYA PHARMA DISTRIBUTORSDIVYA PHARMA DISTRIBUTORS",
+      "gstin": "36AABFD0351N1ZK",
+      "successful_document_count": 3,
+      "reviewed_document_count": 0,
+      "failure_document_count": 0,
+      "last_seen": "2026-12-09T14:34:06.422666",
+      "profile_confidence": 0.84,
+      "layout_profiles": {
+        "layout_v1_b5131b66800f41bf": {
+          "layout_id": "layout_v1_b5131b66800f41bf",
+          "layout_signature": "b5131b66800f41bf",
+          "header_sequence": [
+            "Qty",
+            "Sch",
+            "Pack",
+            "Item Description",
+            "Old Rack M.R.P",
+            "Mfac/",
+            "Exp",
+            "Batch",
+            "M.R.P",
+            "PTR",
+            "P Value",
+            "SCH",
+            "GST",
+            "HSN /SAC"
+          ],
+          "logical_column_count": 14,
+          "relative_column_positions": [
+            1.343,
+            1.467,
+            1.542,
+            1.69,
+            2.308,
+            2.538,
+            2.675,
+            2.797,
+            3.022,
+            3.214,
+            3.379,
+            3.566,
+            3.646,
+            3.746
+          ],
+          "semantic_mapping": {
+            "Qty": "quantity",
+            "Sch": "discountPercent",
+            "Pack": "pack",
+            "Item Description": "itemName",
+            "Old Rack M.R.P": null,
+            "Mfac/": "company",
+            "Exp": "expiryDate",
+            "Batch": "batchNo",
+            "M.R.P": "mrp",
+            "PTR": "rate",
+            "P Value": "amount",
+            "SCH": null,
+            "GST": "gstPercent",
+            "HSN /SAC": "hsnCode"
+          },
+          "field_reliability": {
+            "quantity": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "discountPercent": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "pack": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "itemName": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "company": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "expiryDate": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "batchNo": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "mrp": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "rate": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "amount": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "gstPercent": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "hsnCode": {
+              "observed_count": 3,
+              "algorithm_confirmed_count": 3,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            }
+          },
+          "multi_value_patterns": {},
+          "known_optional_fields": [
+            "hsnCode",
+            "discountPercent",
+            "freeQuantity"
+          ],
+          "known_required_fields": [
+            "itemName",
+            "quantity",
+            "rate",
+            "amount"
+          ],
+          "successful_document_count": 3,
+          "review_count": 0,
+          "failure_count": 0,
+          "review_history": [],
+          "created_at": "2026-12-09T14:04:46.014361",
+          "last_seen": "2026-12-09T14:34:06.422666"
+        }
+      }
+    },
+    "VISHAL PHARMAG S T I N V O I C E": {
+      "supplier_identity": "VISHAL PHARMAG S T I N V O I C E",
+      "supplier_key": "VISHAL PHARMAG S T I N V O I C E",
+      "supplier_name": "VISHAL PHARMAG S T I N V O I C E",
+      "gstin": "36AATFV0690E1ZT",
+      "successful_document_count": 1,
+      "reviewed_document_count": 0,
+      "failure_document_count": 0,
+      "last_seen": "2026-12-09T15:43:59.330193",
+      "profile_confidence": 0.95,
+      "layout_profiles": {
+        "layout_v1_0413167eb6b0763f": {
+          "layout_id": "layout_v1_0413167eb6b0763f",
+          "layout_signature": "0413167eb6b0763f",
+          "header_sequence": [
+            "PRODUCT NAME",
+            "RACK",
+            "PACK",
+            "HSN CODE",
+            "Mfg",
+            "BATCH NO",
+            "EXPIRY",
+            "QTY",
+            "FREE",
+            "P.T.S",
+            "P.T.R",
+            "M.R.P",
+            "AMOUNT",
+            "GST%"
+          ],
+          "logical_column_count": 14,
+          "relative_column_positions": [
+            0.03,
+            0.984,
+            1.162,
+            1.307,
+            1.511,
+            1.644,
+            1.949,
+            2.181,
+            2.354,
+            2.508,
+            2.69,
+            2.872,
+            3.088,
+            3.295
+          ],
+          "semantic_mapping": {
+            "PRODUCT NAME": "itemName",
+            "RACK": null,
+            "PACK": "pack",
+            "HSN CODE": "hsnCode",
+            "Mfg": "company",
+            "BATCH NO": "batchNo",
+            "EXPIRY": "expiryDate",
+            "QTY": "quantity",
+            "FREE": "freeQuantity",
+            "P.T.S": "rate",
+            "P.T.R": null,
+            "M.R.P": "mrp",
+            "AMOUNT": "amount",
+            "GST%": "gstPercent"
+          },
+          "field_reliability": {
+            "itemName": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "pack": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "hsnCode": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "company": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "batchNo": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "expiryDate": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "quantity": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "freeQuantity": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "rate": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "mrp": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "amount": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            },
+            "gstPercent": {
+              "observed_count": 1,
+              "algorithm_confirmed_count": 1,
+              "human_confirmed_count": 0,
+              "inferred_count": 0,
+              "contradiction_count": 0,
+              "review_correction_count": 0,
+              "reliability_score": 1.0
+            }
+          },
+          "multi_value_patterns": {},
+          "known_optional_fields": [
+            "hsnCode",
+            "discountPercent",
+            "freeQuantity"
+          ],
+          "known_required_fields": [
+            "itemName",
+            "quantity",
+            "rate",
+            "amount"
+          ],
+          "successful_document_count": 1,
+          "review_count": 0,
+          "failure_count": 0,
+          "review_history": [],
+          "created_at": "2026-12-09T15:43:59.330193",
+          "last_seen": "2026-12-09T15:43:59.330193"
         }
       }
     }

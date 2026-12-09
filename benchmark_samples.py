@@ -80,7 +80,7 @@ for idx, pdf_path in enumerate(pdf_files, 1):
     math_errors = val.get("accounting_summary", {}).get("critical_mismatches", 0)
 
     print(f"Supplier:   {sup_name} (GSTIN: {gstin})")
-    print(f"Invoice:    No: {inv_no} | Date: {inv_date}")
+    print(f"Invoice:    No: {inv_no} | Date: {inv_date} | Engine: {metadata.get('extraction_engine', 'unknown')}")
     print(f"Decision:   {decision} (Confidence: {conf_display:.1f}%) | Math Errors: {math_errors}")
     print(f"Headers:    {headers}")
     print(f"Rows:       {len(all_rows)}")

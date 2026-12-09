@@ -61,3 +61,7 @@ chat_history/
 *.session.json
 .conversations/
 .system_generated/
+
+# Local Research & Audit Notes (for Claude Code / Gemini)
+RESEARCH_BRIEF_AND_OPEN_QUESTIONS.md
+

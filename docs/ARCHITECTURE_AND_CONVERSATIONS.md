@@ -30,14 +30,16 @@ Each distributor uses disparate billing software (e.g., Marg ERP 9+, Busy, Tally
                                   └──────────────┬──────────────┘
                                                  │
                                                  ▼
-                                  ┌─────────────────────────────┐
-                                  │   extractor.py Pipeline     │
-                                  │ - pdfplumber Coordinates    │
-                                  │ - Fuzzy Aliases (rapidfuzz) │
-                                  │ - Column Bleeding Repair    │
-                                  │ - Compound Quantity Unpack  │
-                                  │ - Row Accounting & Tax Math │
-                                  └──────────────┬──────────────┘
+                                  ┌──────────────────────────────────────────┐
+                                  │   extractor.py Hybrid Pipeline           │
+                                  │ - Digital: pdfplumber Coordinates First  │
+                                  │ - Recovery/Scan: PaddleOCR PP-OCRv5 2D   │
+                                  │ - Fallback: RapidOCR ONNX / pytesseract  │
+                                  │ - Fuzzy Aliases (rapidfuzz)              │
+                                  │ - Column Bleeding & HSN/GST Splitting    │
+                                  │ - Compound Quantity Unpack               │
+                                  │ - Row Accounting & Tax Math              │
+                                  └────────────────────┬─────────────────────┘
                                                  │
                                  ┌───────────────┴──────────────┐
                                  │                              │
@@ -64,7 +66,8 @@ Each distributor uses disparate billing software (e.g., Marg ERP 9+, Busy, Tally
 
 ### A. `extractor.py` - Core Processing Logic
 - **`ALIAS_DICT`**: Extensive fuzzy mapping dictionary mapping diverse distributor column names (e.g., `Particulars`, `Item Description`, `Product Name` -> `itemName`; `PTR`, `Unit Rate`, `Basic Rate` -> `rate`; `Exp`, `Expiry`, `D.O.E` -> `expiryDate`).
-- **`extract_pdf_table()`**: Primary extraction function utilizing `pdfplumber` bounding boxes with dynamic table boundary detection.
+- **`extract_pdf_table()`**: Hybrid Smart Router using exact `pdfplumber` bounding boxes first for born-digital PDFs, automatically triggering `PaddleOCR` 2D recovery if validation flags issues, and routing scans/images directly to `PaddleOCR`.
+- **`ocr_engine.py` & `paddle_table_engine.py`**: Lazy offline OCR pipeline (`PaddleOCR 3.8 PP-OCRv5` primary with word-level gap splitting, OpenCV photo rectification, `RapidOCR ONNX` & `pytesseract` fallbacks, multi-panel copy splitting, and 2D ink-valley column lanes).
 - **`fix_column_bleeding()`**: Heuristic parser detecting merged cells and splitting them using regex (e.g. splitting decimal numbers or alphanumeric batch codes).
 - **`parse_compound_qty()`**: Decomposes scheme strings like `"10+2"`, `"50+5"`, or `"10*10"` into explicit `quantity` and `freeQuantity`.
 - **`compute_row_accounting()`**: Reconciles `Amount`, `Discount Amount`, `Taxable Amount`, `GST Amount`, and `Net Amount`.
@@ -102,6 +105,7 @@ Each distributor uses disparate billing software (e.g., Marg ERP 9+, Busy, Tally
 | **Layout Profile Memory** | Users did not want to re-map columns every day for the same distributor. | Implemented layout profile persistence keyed by GSTIN. |
 | **Storage Architecture** | Upgraded from raw JSON to transactional SQLite database (`storage/`). | Enhanced concurrency, reliability, and auditability. |
 | **Cross-IDE Continuity & Token Economy** | Standardized rules in `.agents/` and created `file_to_md.py` to save tokens. | Instant project orientation for any AI agent across IDEs. |
+| **PaddleOCR Migration & Hybrid Routing** | Compared `RapidOCR` (~0.79 conf, line-only boxes, glued HSN) vs `PaddleOCR` (~0.985–0.991 conf, word boxes) vs `pdfplumber` (~1–4s on clean digital PDFs). | Adopted `PaddleOCR PP-OCRv5` as primary OCR (`RapidOCR ONNX` kept as lazy fallback) behind a hybrid digital-first router that recovers failed/mismatched digital parses with `PaddleOCR`. |
 
 ---
 

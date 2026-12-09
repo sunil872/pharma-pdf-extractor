@@ -13,10 +13,13 @@
 
 ---
 
-## 🏛️ Architecture & Comp| Component | File Path | Core Responsibility |
+## 🏛️ Architecture & Components
+
+| Component | File Path | Core Responsibility |
 |---|---|---|
-| **Extraction Engine** | [`extractor.py`](file:///extractor.py) | Coordinate extraction, fuzzy header matching (`rapidfuzz`), column bleeding repair, compound qty (`10+2`), closed-form accounting solver, supplier layout memory. |
-| **Local OCR & Image Engine** | [`ocr_engine.py`](file:///ocr_engine.py) | 100% offline, zero-cost OCR (OpenCV preprocessing, CLAHE, auto-deskew, RapidOCR ONNX, 4-point homography perspective warp, shadow attenuation). |
+| **Extraction Engine** | [`extractor.py`](file:///extractor.py) | Hybrid smart router (`pdfplumber` first for digital PDFs + automatic `PaddleOCR` recovery), fuzzy header matching (`rapidfuzz`), column bleeding repair, compound qty (`10+2`), closed-form accounting solver, supplier layout memory. |
+| **Local OCR & Image Engine** | [`ocr_engine.py`](file:///ocr_engine.py) | 100% offline, zero-cost lazy OCR (**PaddleOCR 3.8 `PP-OCRv5`** with word boxes primary + **RapidOCR ONNX** & **pytesseract** fallbacks; OpenCV 4-point homography warp, shadow attenuation, auto-deskew, CLAHE). |
+| **2D OCR Table Engine** | [`paddle_table_engine.py`](file:///paddle_table_engine.py) | Reconstructs arbitrary invoice tables from PaddleOCR 2D word bounding boxes (multi-panel copy splitting, ink-valley column lanes, headerless HSN splitting, digital glyph cross-verification). |
 | **Hot-Folder Watcher Daemon** | [`watcher.py`](file:///watcher.py) | Continuous background directory monitor, file write-lock verification, auto-syncs inventory on AUTO_ACCEPT, document routing, and multi-ERP export generation. |
 | **Product Alias Engine** | [`product_alias_engine.py`](file:///product_alias_engine.py) | Resolves distributor trade names to pharmacy ERP item codes via deterministic token normalization, alias memory, and high-confidence fuzzy matching. |
 | **HSN & GST Tax Sentinel** | [`hsn_tax_sentinel.py`](file:///hsn_tax_sentinel.py) | Pharma HSN validation, statutory GST tax slab verification (0%, 5%, 12%, 18%, 28%), line CGST/SGST/IGST splits, and Input Tax Credit (ITC) audit. |
@@ -48,7 +51,7 @@
 6. **Phase 6: Multi-Format Markdown Converter for Token Economy**:
    - Implemented `scripts/file_to_md.py` to compress PDFs, spreadsheets, and documents into minimal-token Markdown tables when sharing files with AI assistants.
 7. **Phase 7: 100% Offline Local OCR, Closed-Form Solver & Formatted Excel Export**:
-   - Implemented `ocr_engine.py` using RapidOCR + OpenCV (zero API costs, zero LLM dependencies) for scanned bills and image uploads.
+   - Implemented `ocr_engine.py` with OpenCV preprocessing (zero API costs, zero LLM dependencies) for scanned bills and image uploads (upgraded to PaddleOCR `PP-OCRv5` primary in Phase 14 with RapidOCR ONNX retained as lazy fallback).
    - Built `export_engine.py` creating formatted `.xlsx` files with live Excel formulas and auto-adjusted columns.
    - Integrated `repair_row_accounting` closed-form solver to restore corrupted OCR digits mathematically.
 8. **Phase 8: MediAstra V2 Deterministic Vision & Candidate Accounting Engine**:
@@ -81,14 +84,18 @@
     - **100% AUTO_ACCEPT Classification (>90% Confidence)**: All 9 real distributor invoices classified as `AUTO_ACCEPT` with 91.0% - 97.0% document confidence.
     - **Exact Financial Invariance (Zero Decimal Rounding)**: Enforces exact 2-decimal precision on all numeric rows (e.g., `441.99` remains `441.99`, `199.93` remains `199.93`) without artificial integer rounding.
     - **Closed-Form Grand Total Balancing**: Reconciles line-item net amount sums against stated invoice grand totals with 0.00 delta across all supplier formats.
+14. **Phase 14: PaddleOCR 3.8 (`PP-OCRv5`) 2D Engine & Hybrid Smart Document Router**:
+    - **Upgraded Primary OCR Engine**: Migrated primary vision OCR from line-only `RapidOCR` to **PaddleOCR 3.8 (`PP-OCRv5_mobile_det` + `en_PP-OCRv5_mobile_rec`, `return_word_box=True`)** paired with gap-based word splitting (`_split_line_words_by_gap`) and 2D table reconstruction ([`paddle_table_engine.py`](file:///paddle_table_engine.py)). Retained `RapidOCR ONNX` and `pytesseract` strictly as lazy secondary/tertiary fallbacks.
+    - **Hybrid Smart Router ([`extractor.py`](file:///extractor.py))**: Routes images & scanned PDFs (`<40` digital chars/page) directly to `PaddleOCR` primary; routes born-digital PDFs through fast exact `pdfplumber` coordinate extraction first and automatically escalates to `PaddleOCR` 2D recovery whenever validation flags `REVIEW_REQUIRED`, `UNRESOLVED`, math mismatches, or grand total deltas (`paddleocr_hybrid_recovery`).
+    - **Clean Export & UI Polish**: Lazy initialization avoids loading heavy ML frameworks on pure digital PDFs, and excluded internal `validation_discrepancies` arrays from UI preview tables and batch CSV/DataFrame exports while keeping accounting discrepancy audit intact.
 
 ---
 
 ## 🚀 Quick Start Commands
 
 ```bash
-# 1. Run Automated Test Suite (56 Tests across All Phases)
-$env:PYTHONPATH="."; pytest tests/ -v
+# 1. Run Automated Test Suite (All Phases)
+python -m pytest tests/ -v
 
 # 2. Run Comprehensive 9-Sample Invoices Benchmark
 python benchmark_samples.py
@@ -109,7 +116,7 @@ python scripts/file_to_md.py "Sample Invoices/Sunil_Medicare_Sample_Invoice.pdf"
 
 - **Always verify against `benchmark_samples.py`**: Ensure 9/9 sample invoices remain 100% mapped and `AUTO_ACCEPT`.
 - **Financial Invariance Rule**: Never round line item financial values to integers (preserve exact paisa/cent amounts).
-- **Run the full test suite**: `python -m pytest tests/ -v` to ensure zero regressions across all 56 tests.
+- **Run the full test suite**: `python -m pytest tests/ -v` to ensure zero regressions across all test phases.
 
 When a developer prompts you in Cursor, Antigravity, VS Code, or Windsurf:
 1. **Never ask the user to explain the project from scratch** — read this file and [`docs/ARCHITECTURE_AND_CONVERSATIONS.md`](file:///docs/ARCHITECTURE_AND_CONVERSATIONS.md).

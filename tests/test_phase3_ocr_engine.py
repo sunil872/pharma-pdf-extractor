@@ -67,3 +67,10 @@ def test_extract_table_grid_from_synthetic_image():
         assert len(grid) >= 1
         assert isinstance(grid[0], list)
         assert "text" in grid[0][0]
+
+
+def test_lazy_rapidocr_fallback_getter():
+    """RapidOCR fallback helper exists and initializes lazily."""
+    assert callable(getattr(ocr_engine, "get_rapid_ocr_engine", None))
+    eng = ocr_engine.get_rapid_ocr_engine()
+    assert eng is None or callable(eng)

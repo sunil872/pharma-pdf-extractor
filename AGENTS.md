@@ -15,8 +15,10 @@ This repository contains **MediAstra**, an AI/ML and heuristic extraction engine
 
 ## 🛠️ Technology Stack & Key Files
 
-- **`extractor.py`**: Core extraction engine (fuzzy headers, bleeding columns, compound quantities, row accounting, layout profiles).
-- **`app.py`**: Streamlit UI with live PDF preview, column mapping overrides, review session commit, and profile memory management.
+- **`extractor.py`**: Core hybrid extraction engine (digital-first `pdfplumber` + automatic `PaddleOCR` recovery, fuzzy headers, bleeding columns, compound quantities, row accounting, layout profiles).
+- **`ocr_engine.py`**: Lazy 100% offline OCR pipeline (`PaddleOCR PP-OCRv5` primary with word-level bounding boxes, OpenCV photo preprocessing, `RapidOCR ONNX` and `pytesseract` fallbacks).
+- **`paddle_table_engine.py`**: 2D OCR table reconstruction engine (multi-panel splitting, ink-valley column lanes, digital PDF glyph verification).
+- **`app.py`**: Streamlit UI with live PDF preview, column mapping overrides, review session commit, hot-folder monitor, and profile memory management.
 - **`batch_processor.py`**: Batch execution engine for multi-invoice ingestion and evaluation benchmarking.
 - **`storage/`**: SQLite-backed enterprise storage service (`database.py`, `models.py`, `repositories.py`).
 - **`scripts/file_to_md.py`**: Universal file-to-markdown converter to minimize LLM token usage.

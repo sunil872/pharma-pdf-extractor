@@ -36,10 +36,14 @@ Every extracted record must conform to the normalized schema:
 ## 3. Technical Pipeline Architecture (The "How")
 
 ```
-[Distributor PDF Invoice]
+[Distributor PDF / Image / Mobile Photo]
          │
          ▼
-[1. PDF Plumber / Coordinate Table Extraction]
+[1. Hybrid Smart Document Router (extractor.py + ocr_engine.py)]
+    ├── Born-Digital PDF (>=40 chars/page) ──> pdfplumber Coordinate Extraction
+    │       └─> Non-AUTO_ACCEPT / Math Errors? ──> Auto-Recover via PaddleOCR 2D
+    └── Scanned PDF / Image / Photo ───────────> OpenCV Prep -> PaddleOCR PP-OCRv5
+            └─> PaddleOCR unavailable/empty? ──> RapidOCR ONNX -> pytesseract
          │
          ▼
 [2. Fuzzy Header Matching & Alias Priority Scoring (rapidfuzz)]
@@ -82,3 +86,6 @@ Every extracted record must conform to the normalized schema:
    - If confidence falls below 85% or accounting reconciliation fails by > ₹1.00, flag the row with an amber alert for human confirmation in the Streamlit UI.
 5. **Token Economy Discipline**:
    - When ingesting test documents or inspecting data structures, use `scripts/file_to_md.py` to compress tabular representations into Markdown tables to prevent context window bloat.
+6. **Hybrid OCR & Digital Routing**:
+   - Use exact `pdfplumber` coordinate extraction first for born-digital PDFs (`avg_digital_chars >= 40`), triggering **PaddleOCR (`PP-OCRv5` + `paddle_table_engine.py`)** automatically if validation returns non-`AUTO_ACCEPT` status, math mismatches, or grand total deltas.
+   - Always route scanned PDFs and camera photos through OpenCV preprocessing + **PaddleOCR** primary (with `RapidOCR ONNX` and `pytesseract` strictly as lazy fallbacks).

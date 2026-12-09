@@ -2,7 +2,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B.svg)](https://streamlit.io)
-[![RapidOCR](https://img.shields.io/badge/OCR-RapidOCR%20ONNX-green.svg)](https://github.com/RapidAI/RapidOCR)
+[![PaddleOCR](https://img.shields.io/badge/OCR-PaddleOCR%20PP--OCRv5-0066FF.svg)](https://github.com/PaddlePaddle/PaddleOCR)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **MediAstra** is an intelligent, high-accuracy extraction engine engineered specifically for pharmaceutical distributor purchase invoices (born-digital PDFs, scanned documents, and bill photos).
@@ -28,9 +28,9 @@ It automates the tedious 2–4 hours of manual night-time invoice data entry per
 
 ## ⚡ Key Features
 
-1. **Dual Extraction Engine (Digital + Scanned OCR)**:
-   - **Born-Digital PDFs**: Precise coordinate table parsing using `pdfplumber` with word clustering and dynamic boundary detection.
-   - **Scanned Invoices & Photos**: 100% offline, zero-API-cost OCR using `RapidOCR` (ONNX Runtime) + `OpenCV` image preprocessing (CLAHE, deskewing, binarization).
+1. **Hybrid Smart Extraction Router (`pdfplumber` + `PaddleOCR 3.8`)**:
+   - **Born-Digital PDFs**: Fast, exact coordinate table parsing using `pdfplumber` first (`1.1–4.7s`), automatically escalating to **PaddleOCR 2D Vision recovery** whenever validation flags `REVIEW_REQUIRED` / `UNRESOLVED`, math mismatches, or grand total deltas.
+   - **Scanned Invoices & Mobile Photos**: 100% offline, zero-API-cost OCR using **PaddleOCR (`PP-OCRv5_mobile_det` + `en_PP-OCRv5_mobile_rec` with word boxes)** + **2D data-driven column lanes** (`paddle_table_engine.py`) + **OpenCV** preprocessing (4-point homography warp, shadow removal, deskewing, CLAHE), with **RapidOCR ONNX** and **pytesseract** as automatic fallbacks.
 
 2. **Pharma-Specific Intelligence**:
    - **Fuzzy Header Matching**: Auto-maps 50+ distributor header aliases (`Item Description`, `Particulars`, `PTR`, `D.O.E.`, `HSN`, `Batch No.`).
@@ -59,11 +59,13 @@ It automates the tedious 2–4 hours of manual night-time invoice data entry per
                                   └──────────────┬──────────────┘
                                                  │
                                                  ▼
-                                  ┌─────────────────────────────┐
-                                  │   Document Router           │
-                                  │ - Digital -> pdfplumber     │
-                                  │ - Scanned -> RapidOCR+CV    │
-                                  └──────────────┬──────────────┘
+                                  ┌──────────────────────────────────────────┐
+                                  │         Hybrid Document Router           │
+                                  │ - Digital -> pdfplumber first (~1-4s)    │
+                                  │   └─> Auto-recover via PaddleOCR on err  │
+                                  │ - Scanned/Photo -> PaddleOCR PP-OCRv5+CV │
+                                  │   └─> Fallback: RapidOCR ONNX/Tesseract  │
+                                  └────────────────────┬─────────────────────┘
                                                  │
                                                  ▼
                                   ┌─────────────────────────────┐
@@ -138,9 +140,10 @@ python batch_processor.py "Sample Invoices"
 
 | Module | File | Description |
 |---|---|---|
-| **Core Extractor** | [`extractor.py`](file:///extractor.py) | Table coordinate extraction, fuzzy aliases, boundary alignment, row accounting solver, profile lookup. |
-| **Local OCR Engine** | [`ocr_engine.py`](file:///ocr_engine.py) | 100% offline OCR with RapidOCR + OpenCV preprocessing for scanned bills and mobile images. |
-| **Excel Exporter** | [`export_engine.py`](file:///export_engine.py) | Formatted `.xlsx` exporter with pharmacy theme, currency masks, and live Excel calculation formulas. |
+| **Core Extractor** | [`extractor.py`](file:///extractor.py) | Hybrid smart router (`pdfplumber` + `PaddleOCR` recovery), fuzzy aliases, boundary alignment, row accounting solver, profile lookup. |
+| **Local OCR Engine** | [`ocr_engine.py`](file:///ocr_engine.py) | Lazy 100% offline OCR with **PaddleOCR (`PP-OCRv5`)** primary + OpenCV preprocessing + **RapidOCR ONNX** & **pytesseract** fallbacks. |
+| **2D OCR Table Engine** | [`paddle_table_engine.py`](file:///paddle_table_engine.py) | Multi-panel splitting, data-driven 2D column lanes, headerless HSN/GST splitting, and digital glyph verification for OCR boxes. |
+| **Excel & ERP Exporter** | [`export_engine.py`](file:///export_engine.py) | Formatted `.xlsx` exporter (live `=SUM()` formulas), plus Marg ERP 9+ CSV, TallyPrime XML, and Busy/Vyapar adapters. |
 | **Streamlit Web UI** | [`app.py`](file:///app.py) | Interactive purchase import workspace, live PDF viewer, column remapping, batch execution UI. |
 | **Batch Processor** | [`batch_processor.py`](file:///batch_processor.py) | Bulk ingestion engine for processing directories of invoices with failure isolation and metrics reporting. |
 | **Storage & Persistence** | [`storage/`](file:///storage/) | SQLite database layer (`database.py`, `models.py`, `repositories.py`) with JSON profile sync. |
