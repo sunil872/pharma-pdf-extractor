@@ -5,7 +5,13 @@ import json
 import os
 import re
 import io
+import importlib
 from rapidfuzz import process, fuzz
+
+import extractor as _extractor_mod
+if not hasattr(_extractor_mod, "delete_cached_templates"):
+    # Reload cached module on Streamlit hot-reload so newly added helpers are visible.
+    _extractor_mod = importlib.reload(_extractor_mod)
 
 from extractor import (
     extract_pdf_table,
@@ -659,7 +665,7 @@ def render_pdf_preview(pdf_bytes: bytes, filename: str = "invoice.pdf"):
         try:
             from PIL import Image
             img = Image.open(io.BytesIO(pdf_bytes))
-            st.image(img, use_container_width=True)
+            st.image(img, width="stretch")
             return
         except Exception as exc:
             st.warning(f"Could not render image preview: {exc}")
@@ -697,7 +703,7 @@ def render_pdf_preview(pdf_bytes: bytes, filename: str = "invoice.pdf"):
             nav_col1, nav_col2, nav_col3 = st.columns([1, 2, 1])
             with nav_col1:
                 prev_disabled = (current_page <= 1)
-                if st.button("◀", key="btn_pdf_prev", disabled=prev_disabled, help="Previous Page", use_container_width=True):
+                if st.button("◀", key="btn_pdf_prev", disabled=prev_disabled, help="Previous Page", width="stretch"):
                     st.session_state["pdf_preview_page"] = max(1, current_page - 1)
                     st.rerun()
 
@@ -711,7 +717,7 @@ def render_pdf_preview(pdf_bytes: bytes, filename: str = "invoice.pdf"):
 
             with nav_col3:
                 next_disabled = (current_page >= total)
-                if st.button("▶", key="btn_pdf_next", disabled=next_disabled, help="Next Page", use_container_width=True):
+                if st.button("▶", key="btn_pdf_next", disabled=next_disabled, help="Next Page", width="stretch"):
                     st.session_state["pdf_preview_page"] = min(total, current_page + 1)
                     st.rerun()
         else:
@@ -721,13 +727,13 @@ def render_pdf_preview(pdf_bytes: bytes, filename: str = "invoice.pdf"):
         if pdfium_doc is not None:
             page = pdfium_doc[current_page - 1]
             pil_image = page.render(scale=3.0).to_pil()
-            st.image(pil_image, use_container_width=True)
+            st.image(pil_image, width="stretch")
         else:
             import pdfplumber
             with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
                 page = pdf.pages[current_page - 1]
                 page_image = page.to_image(resolution=250)
-                st.image(page_image.original, use_container_width=True)
+                st.image(page_image.original, width="stretch")
 
     except Exception as exc:
         st.warning(f"Could not render page preview: {exc}")
@@ -1288,7 +1294,7 @@ if uploaded_file is not None:
 
         # Structured Purchase Line Items Table (Direct Ground Truth)
         st.markdown("##### 📦 Verified Purchase Line Items")
-        st.dataframe(display_df, use_container_width=True, hide_index=True)
+        st.dataframe(display_df, width="stretch", hide_index=True)
 
         # HSN & Statutory GST Tax Compliance Audit Panel (Clean Collapsible)
         tax_audit = audit_invoice_tax_compliance(enriched_items, invoice_meta=metadata)
@@ -1315,7 +1321,7 @@ if uploaded_file is not None:
                         "IGST (₹)": f"{slab_info['igst_amount']:,.2f}",
                         "Total Tax (₹)": f"{slab_info['total_gst_amount']:,.2f}",
                     })
-                st.dataframe(pd.DataFrame(slab_rows), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(slab_rows), width="stretch", hide_index=True)
 
             if tax_audit.get("compliance_alerts"):
                 for alt in tax_audit["compliance_alerts"]:
@@ -1334,7 +1340,7 @@ if uploaded_file is not None:
             )
             returns_df = returns_clean.copy()
             returns_df.insert(0, "s.no", range(1, len(returns_df) + 1))
-            st.dataframe(returns_df, use_container_width=True, hide_index=True)
+            st.dataframe(returns_df, width="stretch", hide_index=True)
 
         st.subheader("4. Export & Pharmacy ERP Integration")
         col_dl1, col_dl2, col_dl3, col_dl4, col_dl5 = st.columns(5)
@@ -1346,7 +1352,7 @@ if uploaded_file is not None:
                 data=marg_csv_str.encode("utf-8"),
                 file_name=f"{invoice_no}_marg.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
                 help="Download ready-to-import Marg ERP 9+ purchase format",
             )
 
@@ -1357,7 +1363,7 @@ if uploaded_file is not None:
                 data=tally_xml_str.encode("utf-8"),
                 file_name=f"{invoice_no}_tally.xml",
                 mime="application/xml",
-                use_container_width=True,
+                width="stretch",
                 help="Download standard TallyPrime Purchase Voucher XML",
             )
 
@@ -1368,7 +1374,7 @@ if uploaded_file is not None:
                 data=excel_bytes,
                 file_name=f"{invoice_no}_purchase.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+                width="stretch",
                 help="Download formatted Excel sheet with live formulas",
             )
 
@@ -1385,7 +1391,7 @@ if uploaded_file is not None:
                 data=canonical_json_str.encode("utf-8"),
                 file_name=f"{invoice_no}_canonical.json",
                 mime="application/json",
-                use_container_width=True,
+                width="stretch",
                 help="Download canonical stock inventory cloud sync payload",
             )
 
@@ -1396,7 +1402,7 @@ if uploaded_file is not None:
                 data=csv_bytes,
                 file_name=f"{invoice_no}_purchase.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
                 help="Download standard comma-separated values file",
             )
 
@@ -1501,7 +1507,7 @@ with tab_batch:
                     "Error": d.error_message or "",
                 })
             df_summary = pd.DataFrame(summary_rows)
-            st.dataframe(df_summary, use_container_width=True)
+            st.dataframe(df_summary, width="stretch")
 
             # Review Queue
             review_queue = [d for d in batch_res.document_results if d.decision in ("REVIEW_REQUIRED", "UNRESOLVED")]
@@ -1517,7 +1523,7 @@ with tab_batch:
                     }
                     for r in review_queue
                 ])
-                st.dataframe(rq_df, use_container_width=True)
+                st.dataframe(rq_df, width="stretch")
 
             # Export
             st.subheader("Batch Consolidated Export")
@@ -1531,21 +1537,21 @@ with tab_batch:
                 data=csv_data,
                 file_name=f"{batch_res.batch_id}_export.csv",
                 mime="text/csv",
-                use_container_width=True,
+                width="stretch",
             )
             c_exp2.download_button(
                 label="📊 Download Formatted Excel (.xlsx)",
                 data=excel_data,
                 file_name=f"{batch_res.batch_id}_export.xlsx",
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+                width="stretch",
             )
             c_exp3.download_button(
                 label="📦 Download Consolidated JSON",
                 data=json_data,
                 file_name=f"{batch_res.batch_id}_export.json",
                 mime="application/json",
-                use_container_width=True,
+                width="stretch",
             )
 
 # ------------------------------------------------------------------------------
@@ -1581,18 +1587,18 @@ with tab_watcher:
         c_act1, c_act2, c_act3 = st.columns(3)
         with c_act1:
             if not watcher.is_running():
-                if st.button("🚀 Start Daemon", type="primary", use_container_width=True):
+                if st.button("🚀 Start Daemon", type="primary", width="stretch"):
                     watcher.start()
                     st.toast("Hot-Folder Watcher Daemon Started!")
                     st.rerun()
             else:
-                if st.button("🛑 Stop Daemon", use_container_width=True):
+                if st.button("🛑 Stop Daemon", width="stretch"):
                     watcher.stop()
                     st.toast("Hot-Folder Watcher Stopped.")
                     st.rerun()
 
         with c_act2:
-            if st.button("⚡ Scan & Ingest Now", use_container_width=True):
+            if st.button("⚡ Scan & Ingest Now", width="stretch"):
                 with st.spinner("Scanning inbox folder for new supplier invoices..."):
                     scan_res = watcher.scan_and_process_once()
                     st.success(f"Scan complete! Processed {len(scan_res)} invoice document(s).")
@@ -1628,7 +1634,7 @@ with tab_watcher:
         # Seed master catalogue helper
         seed_col, count_col = st.columns([2, 1])
         with seed_col:
-            if st.button("🌱 Seed Default Top Pharma Master Items", use_container_width=True):
+            if st.button("🌱 Seed Default Top Pharma Master Items", width="stretch"):
                 seeded_cnt = storage_service.seed_default_master_pharmacy_catalogue()
                 st.success(f"✓ Seeded {seeded_cnt} standard pharmacy master medicines.")
                 st.rerun()
@@ -1643,7 +1649,7 @@ with tab_watcher:
                 "Select Pharmacy Master Item:",
                 options=[f"{m.item_code} | {m.item_name}" for m in master_list] if master_list else ["MED-1003 | TELMA 40MG TABLET"],
             )
-            if st.button("Save Alias Mapping", type="primary", use_container_width=True):
+            if st.button("Save Alias Mapping", type="primary", width="stretch"):
                 if new_raw_alias and selected_master:
                     m_code = selected_master.split(" | ")[0]
                     m_name = selected_master.split(" | ")[1] if " | " in selected_master else ""
@@ -1669,7 +1675,7 @@ with tab_watcher:
                 }
                 for m in master_list[:15]
             ])
-            st.dataframe(m_df, use_container_width=True, hide_index=True)
+            st.dataframe(m_df, width="stretch", hide_index=True)
 
 # ------------------------------------------------------------------------------
 # 4. TAB: EVALUATION & ERROR ANALYSIS (Prompt 12)
@@ -1694,7 +1700,7 @@ with tab_eval:
 
     col_btn, col_info = st.columns([1, 3])
     with col_btn:
-        if st.button("▶ Run Full Evaluation", type="primary", use_container_width=True):
+        if st.button("▶ Run Full Evaluation", type="primary", width="stretch"):
             with st.spinner("Executing evaluation across manifest invoices..."):
                 try:
                     from evaluation.evaluator import InvoiceEvaluator
@@ -1745,7 +1751,7 @@ with tab_eval:
                 }
                 for cat, cnt in cat_map.items()
             ])
-            st.dataframe(cat_df, use_container_width=True)
+            st.dataframe(cat_df, width="stretch")
 
             st.subheader("Evaluated Documents")
             docs_df = pd.DataFrame([
@@ -1762,7 +1768,7 @@ with tab_eval:
                 }
                 for d in eval_data.get("documents", [])
             ])
-            st.dataframe(docs_df, use_container_width=True)
+            st.dataframe(docs_df, width="stretch")
 
         with sub_fields:
             st.subheader("Field-Level Extraction Precision, Recall & F1")
@@ -1781,7 +1787,7 @@ with tab_eval:
                         "F1 Score": f"{fm.get('f1', 0.0):.2f}",
                     })
             if f_rows:
-                st.dataframe(pd.DataFrame(f_rows), use_container_width=True)
+                st.dataframe(pd.DataFrame(f_rows), width="stretch")
             else:
                 st.info("No field-level metrics recorded.")
 
@@ -1798,7 +1804,7 @@ with tab_eval:
                         "Status": "✅ Correct" if exp == pred else "⚠️ Misaligned",
                     })
             if conf_rows:
-                st.dataframe(pd.DataFrame(conf_rows), use_container_width=True)
+                st.dataframe(pd.DataFrame(conf_rows), width="stretch")
             else:
                 st.info("No column mapping confusion detected.")
 
@@ -1809,7 +1815,7 @@ with tab_eval:
                     {"Root Cause Stage": k, "Defect Count": v}
                     for k, v in sorted(rc_dist.items(), key=lambda x: x[1], reverse=True)
                 ])
-                st.dataframe(rc_df, use_container_width=True)
+                st.dataframe(rc_df, width="stretch")
 
         with sub_safety:
             st.subheader("AUTO_ACCEPT Safety & Calibration")
@@ -1821,7 +1827,7 @@ with tab_eval:
                 st.markdown(f"- **With Row Errors**: `{aa_safety.get('with_row_errors', 0)}`")
             with c_s2:
                 calibs = eval_data.get("confidence_calibration", [])
-                st.dataframe(pd.DataFrame(calibs), use_container_width=True)
+                st.dataframe(pd.DataFrame(calibs), width="stretch")
 
         with sub_priorities:
             st.subheader("🎯 Evidence-Backed Engineering Priorities")
