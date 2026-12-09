@@ -1446,6 +1446,67 @@ def save_supplier_profiles(
     return {"success": True, "version": profiles_data["version"]}
 
 
+def delete_cached_templates(
+    supplier_key: str = None,
+    profiles_path: str = PROFILES_STORAGE_FILE,
+    templates_path: str = TEMPLATES_STORAGE_FILE,
+) -> int:
+    """
+    Deletes a single cached supplier template/profile (`supplier_key`) or clears
+    all cached entries (`supplier_key=None`) from both templates.json and supplier_profiles.json.
+    Returns the number of distinct entries removed.
+    """
+    templates_data = {}
+    if os.path.exists(templates_path):
+        try:
+            with open(templates_path, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    templates_data = loaded
+        except Exception:
+            templates_data = {}
+
+    profiles_data = {"version": 1, "profiles": {}}
+    if os.path.exists(profiles_path):
+        try:
+            with open(profiles_path, "r", encoding="utf-8") as f:
+                loaded_p = json.load(f)
+                if isinstance(loaded_p, dict) and "profiles" in loaded_p:
+                    profiles_data = loaded_p
+                elif isinstance(loaded_p, dict):
+                    profiles_data = {"version": 1, "profiles": loaded_p}
+        except Exception:
+            profiles_data = {"version": 1, "profiles": {}}
+
+    profiles = profiles_data.setdefault("profiles", {})
+
+    if supplier_key is None:
+        removed_keys = set(templates_data.keys()) | set(profiles.keys())
+        removed_count = len(removed_keys)
+        templates_data = {}
+        profiles_data["profiles"] = {}
+    else:
+        removed_keys = set()
+        if templates_data.pop(supplier_key, None) is not None:
+            removed_keys.add(supplier_key)
+        if profiles.pop(supplier_key, None) is not None:
+            removed_keys.add(supplier_key)
+        for pk in list(profiles.keys()):
+            p_rec = profiles.get(pk) or {}
+            if p_rec.get("supplier_name") == supplier_key or p_rec.get("gstin") == supplier_key:
+                profiles.pop(pk, None)
+                removed_keys.add(pk)
+        removed_count = len(removed_keys)
+
+    temp_tmpl = templates_path + ".tmp"
+    with open(temp_tmpl, "w", encoding="utf-8") as f:
+        json.dump(templates_data, f, indent=2)
+    os.replace(temp_tmpl, templates_path)
+
+    save_supplier_profiles(profiles_data, storage_path=profiles_path, sync_templates=False)
+    return removed_count
+
+
 def load_saved_templates_dict() -> dict:
     """Loads saved supplier templates from memory store."""
     profiles_data = load_supplier_profiles()

@@ -27,6 +27,7 @@ from extractor import (
     fix_column_bleeding,
     load_supplier_profiles,
     update_supplier_profile_memory,
+    delete_cached_templates,
     create_review_session,
     apply_and_validate_review_corrections,
     commit_reviewed_layout_to_profile_memory,
@@ -740,8 +741,19 @@ with st.sidebar:
     st.header("Cached Templates")
     st.metric("Total templates", len(templates))
     if templates:
-        for key in templates.keys():
-            st.caption(key)
+        if st.button("🗑️ Clear All Templates", key="btn_clear_all_templates"):
+            removed = delete_cached_templates()
+            st.toast(f"Cleared {removed} cached template(s).")
+            st.rerun()
+        for idx, key in enumerate(list(templates.keys())):
+            t_col1, t_col2 = st.columns([0.8, 0.2])
+            with t_col1:
+                st.caption(key)
+            with t_col2:
+                if st.button("✕", key=f"btn_del_tmpl_{idx}", help=f"Delete template '{key}'"):
+                    delete_cached_templates(supplier_key=key)
+                    st.toast(f"Deleted template: {key}")
+                    st.rerun()
     else:
         st.caption("No supplier templates saved yet.")
 

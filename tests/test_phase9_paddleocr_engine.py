@@ -454,3 +454,34 @@ def test_hybrid_router_routes_image_only_scanned_pdf_to_paddleocr(tmp_path, monk
     assert meta["extraction_engine"] == "paddleocr_primary"
     assert len(rows) >= 2
 
+
+def test_delete_cached_templates_single_and_all(tmp_path):
+    """Deleting a single cached template or clearing all updates both templates.json and supplier_profiles.json."""
+    import json
+    from extractor import delete_cached_templates
+
+    tmpl_p = tmp_path / "templates.json"
+    prof_p = tmp_path / "supplier_profiles.json"
+
+    tmpl_p.write_text(json.dumps({"SUP_A": {"Qty": "quantity"}, "SUP_B": {"Rate": "rate"}}), encoding="utf-8")
+    prof_p.write_text(
+        json.dumps({
+            "version": 1,
+            "profiles": {
+                "SUP_A": {"supplier_name": "SUP_A", "layout_profiles": {}},
+                "SUP_B": {"supplier_name": "SUP_B", "layout_profiles": {}},
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    removed_one = delete_cached_templates("SUP_A", profiles_path=str(prof_p), templates_path=str(tmpl_p))
+    assert removed_one == 1
+    assert list(json.loads(tmpl_p.read_text(encoding="utf-8")).keys()) == ["SUP_B"]
+    assert list(json.loads(prof_p.read_text(encoding="utf-8"))["profiles"].keys()) == ["SUP_B"]
+
+    removed_all = delete_cached_templates(None, profiles_path=str(prof_p), templates_path=str(tmpl_p))
+    assert removed_all == 1
+    assert json.loads(tmpl_p.read_text(encoding="utf-8")) == {}
+    assert json.loads(prof_p.read_text(encoding="utf-8"))["profiles"] == {}
+
