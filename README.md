@@ -134,6 +134,12 @@ Open your browser at `http://localhost:8501`.
 python batch_processor.py "Sample Invoices"
 ```
 
+### 5. Deploying on Streamlit Community Cloud
+
+- System packages are declared in [`packages.txt`](file:///packages.txt) (`libgl1`, `libgomp1`, `tesseract-ocr`).
+- For full **PaddleOCR `PP-OCRv5`** support on Streamlit Cloud, select **Python 3.12** or **Python 3.13** under **Advanced settings** when deploying (`paddlepaddle` does not yet publish wheels for Python 3.14).
+- If deployed on Python 3.14, [`requirements.txt`](file:///requirements.txt) automatically skips `paddlepaddle`/`paddleocr` so installation succeeds cleanly and falls back to `pdfplumber`, `RapidOCR` (`rapidocr>=2.0.0`), and `pytesseract`.
+
 ---
 
 ## 🧩 Component Overview

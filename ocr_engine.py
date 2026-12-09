@@ -103,7 +103,7 @@ def get_paddle_structure_engine():
 
 
 def get_rapid_ocr_engine():
-    """Lazily imports and initializes RapidOCR ONNX only if needed as fallback."""
+    """Lazily imports and initializes RapidOCR ONNX (1.x or 2.x/3.x) as fallback."""
     global _rapid_ocr_engine, _rapid_init_attempted
     if _rapid_ocr_engine is not None:
         return _rapid_ocr_engine
@@ -116,12 +116,58 @@ def get_rapid_ocr_engine():
             return None
         _rapid_init_attempted = True
         try:
-            from rapidocr_onnxruntime import RapidOCR
+            try:
+                from rapidocr_onnxruntime import RapidOCR
+            except ImportError:
+                from rapidocr import RapidOCR
             _rapid_ocr_engine = RapidOCR()
         except Exception as exc:
             logger.warning(f"Failed to initialize RapidOCR fallback engine: {exc}")
             _rapid_ocr_engine = None
     return _rapid_ocr_engine
+
+
+def _run_rapid_ocr(rapid_engine, img_input) -> List[Tuple[Any, str, float]]:
+    """Normalizes outputs from rapidocr_onnxruntime (tuple) and rapidocr>=2.0 (RapidOCROutput)."""
+    raw = rapid_engine(img_input)
+    if raw is None:
+        return []
+    # Legacy rapidocr_onnxruntime returns ([(box, text, score), ...], elapse)
+    if isinstance(raw, tuple):
+        items = raw[0] if raw else None
+        if not items:
+            return []
+        out = []
+        for item in items:
+            if not item or len(item) < 2:
+                continue
+            box = item[0]
+            text = str(item[1]).strip()
+            try:
+                score = float(item[2]) if len(item) > 2 else 0.85
+            except (ValueError, TypeError):
+                score = 0.85
+            if text:
+                out.append((box, text, score))
+        return out
+    # Modern rapidocr>=2.0 returns RapidOCROutput(.boxes, .txts, .scores)
+    boxes = getattr(raw, "boxes", None)
+    txts = getattr(raw, "txts", None)
+    scores = getattr(raw, "scores", None)
+    if boxes is not None and txts is not None:
+        score_seq = scores if scores is not None else [0.85] * len(txts)
+        out = []
+        for box, text, sc in zip(boxes, txts, score_seq):
+            t = str(text).strip()
+            if not t:
+                continue
+            try:
+                conf_v = float(sc)
+            except (ValueError, TypeError):
+                conf_v = 0.85
+            out.append((box, t, conf_v))
+        return out
+    return []
 
 # 3. PyMuPDF (and pypdfium2 fallback) for high-res PDF rendering
 try:
@@ -737,7 +783,7 @@ def extract_ocr_dataframe_from_image(
         rapid_engine = get_rapid_ocr_engine()
         if rapid_engine is not None:
             try:
-                results, _ = rapid_engine(rapid_input)
+                results = _run_rapid_ocr(rapid_engine, rapid_input)
                 if results:
                     for item in results:
                         box, text, score = item
@@ -950,7 +996,7 @@ def crop_and_reocr_cell(
     rapid_engine = get_rapid_ocr_engine()
     if rapid_engine is not None:
         try:
-            results, _ = rapid_engine(enhanced)
+            results = _run_rapid_ocr(rapid_engine, enhanced)
             if results:
                 texts = [str(r[1]).strip() for r in results if str(r[1]).strip()]
                 scores = [float(r[2]) for r in results]

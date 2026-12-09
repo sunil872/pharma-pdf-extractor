@@ -70,7 +70,20 @@ def test_extract_table_grid_from_synthetic_image():
 
 
 def test_lazy_rapidocr_fallback_getter():
-    """RapidOCR fallback helper exists and initializes lazily."""
+    """RapidOCR fallback helper exists, initializes lazily, and handles 1.x & 2.x/3.x outputs."""
+    from types import SimpleNamespace
+
     assert callable(getattr(ocr_engine, "get_rapid_ocr_engine", None))
     eng = ocr_engine.get_rapid_ocr_engine()
     assert eng is None or callable(eng)
+
+    legacy = ocr_engine._run_rapid_ocr(lambda _: ([[[[0, 0], [10, 0], [10, 10], [0, 10]], "TELMA", 0.91]], 0.1), None)
+    assert len(legacy) == 1 and legacy[0][1] == "TELMA"
+
+    modern_out = SimpleNamespace(
+        boxes=[[[0, 0], [20, 0], [20, 10], [0, 10]]],
+        txts=("30049099",),
+        scores=(0.94,),
+    )
+    modern = ocr_engine._run_rapid_ocr(lambda _: modern_out, None)
+    assert len(modern) == 1 and modern[0][1] == "30049099" and abs(modern[0][2] - 0.94) < 1e-6
