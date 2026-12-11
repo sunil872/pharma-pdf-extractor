@@ -1,10 +1,15 @@
-# Virtual Environment
+# Virtual Environments
 .venv/
 venv/
 env/
 ENV/
 
-# Python Cache & Bytecode
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Python Cache & Build Artifacts
 __pycache__/
 *.py[cod]
 *$py.class
@@ -13,13 +18,28 @@ build/
 dist/
 *.egg-info/
 
-# Databases & Local Storage
+# Local Databases & Runtime Profile State
 *.db
 *.sqlite
 *.sqlite3
 *.db-journal
 *.db-wal
 *.db-shm
+supplier_profiles.json
+templates.json
+
+# Watcher & Runtime Output Directories
+incoming_invoices/
+processed_invoices/
+review_queue/
+corrupted_invoices/
+exports/
+*.xlsx
+*.xls
+
+# OCR & ML Model Caches
+.paddlex/
+.paddleocr/
 
 # Scratchpad & Temporary Analysis Scripts
 scratch/
@@ -27,23 +47,27 @@ scratch_*/
 *.metadata.json
 *.out.txt
 
-# Testing & Coverage
+# Testing, Linting & Coverage
 .pytest_cache/
 .coverage
 htmlcov/
+.mypy_cache/
+.ruff_cache/
+.cache/
 
-# Temporary / Generated Export Files
+# Temporary / Crash Logs & Generated Files
 _extract_old/
 _extract_*.py
 _scan_*.py
 _undo_*.py
 *.log
+hs_err_pid*.log
 *.tmp
+*.bak
+*.swp
+*~
 temp/
 tmp/
-exports/
-*.xlsx
-*.xls
 
 # Streamlit Cache
 .streamlit/
@@ -62,6 +86,5 @@ chat_history/
 .conversations/
 .system_generated/
 
-# Local Research & Audit Notes (for Claude Code / Gemini)
+# Local Research & Audit Notes
 RESEARCH_BRIEF_AND_OPEN_QUESTIONS.md
-

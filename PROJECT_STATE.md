@@ -17,19 +17,21 @@
 
 | Component | File Path | Core Responsibility |
 |---|---|---|
-| **Extraction Engine** | [`extractor.py`](file:///extractor.py) | Hybrid smart router (`pdfplumber` first for digital PDFs + automatic `PaddleOCR` recovery), fuzzy header matching (`rapidfuzz`), column bleeding repair, compound qty (`10+2`), closed-form accounting solver, supplier layout memory. |
-| **Local OCR & Image Engine** | [`ocr_engine.py`](file:///ocr_engine.py) | 100% offline, zero-cost lazy OCR (**PaddleOCR 3.8 `PP-OCRv5`** with word boxes primary + **RapidOCR ONNX** & **pytesseract** fallbacks; OpenCV 4-point homography warp, shadow attenuation, auto-deskew, CLAHE). |
-| **2D OCR Table Engine** | [`paddle_table_engine.py`](file:///paddle_table_engine.py) | Reconstructs arbitrary invoice tables from PaddleOCR 2D word bounding boxes (multi-panel copy splitting, ink-valley column lanes, headerless HSN splitting, digital glyph cross-verification). |
-| **Hot-Folder Watcher Daemon** | [`watcher.py`](file:///watcher.py) | Continuous background directory monitor, file write-lock verification, auto-syncs inventory on AUTO_ACCEPT, document routing, and multi-ERP export generation. |
-| **Product Alias Engine** | [`product_alias_engine.py`](file:///product_alias_engine.py) | Resolves distributor trade names to pharmacy ERP item codes via deterministic token normalization, alias memory, and high-confidence fuzzy matching. |
-| **HSN & GST Tax Sentinel** | [`hsn_tax_sentinel.py`](file:///hsn_tax_sentinel.py) | Pharma HSN validation, statutory GST tax slab verification (0%, 5%, 12%, 18%, 28%), line CGST/SGST/IGST splits, and Input Tax Credit (ITC) audit. |
-| **Formatted Excel Exporter** | [`export_engine.py`](file:///export_engine.py) | Enterprise `.xlsx` generation with pharmacy styling, currency/percentage number masks, dynamic auto-width, and live `=SUM()` formulas. |
-| **Streamlit Web UI** | [`app.py`](file:///app.py) | Interactive purchase import UI, side-by-side preview, column mapper, review session commit, hot-folder monitor, and product alias manager. |
-| **Batch Processor** | [`batch_processor.py`](file:///batch_processor.py) | Ingests entire directories of PDF & image invoices with failure isolation, confidence scoring, and multi-format export. |
-| **Storage & Persistence** | [`storage/`](file:///storage/) | SQLite database (`mediastra.db`), repositories, product aliases, pharmacy master items, and JSON sync. |
-| **Token Reduction Tool** | [`scripts/file_to_md.py`](file:///scripts/file_to_md.py) | Universal converter to convert PDFs, spreadsheets, and data files into token-optimized Markdown. |
-| **Agent Rules & Skills** | [`.agents/`](file:///.agents/) | Operating procedures, domain specifications ([`pharma_extractor_rules.md`](file:///.agents/rules/pharma_extractor_rules.md)), and `file-to-md` skill. |
-| **Full History & Docs** | [`docs/ARCHITECTURE_AND_CONVERSATIONS.md`](file:///docs/ARCHITECTURE_AND_CONVERSATIONS.md) | Comprehensive record of conversations, technical decisions, and benchmark metrics. |
+| **Extraction Engine** | [`extractor.py`](extractor.py) | Configurable hybrid router (`auto`, `dual_best`, `paddleocr`, `pdfplumber`), fuzzy header matching (`rapidfuzz`), column bleeding repair, compound qty (`10+2`), closed-form accounting solver, supplier layout memory & `delete_cached_templates()`. |
+| **Local OCR & Image Engine** | [`ocr_engine.py`](ocr_engine.py) | 100% offline, zero-cost lazy OCR (**PaddleOCR 3.8 `PP-OCRv5`** with word boxes primary + **RapidOCR 1.x/2.x** & **pytesseract** fallbacks; OpenCV 4-point homography warp, shadow attenuation, auto-deskew, CLAHE). |
+| **2D OCR Table Engine** | [`paddle_table_engine.py`](paddle_table_engine.py) | Reconstructs arbitrary invoice tables from PaddleOCR 2D word bounding boxes (multi-panel copy splitting, ink-valley column lanes, headerless HSN splitting, digital glyph cross-verification). |
+| **Standalone Stated Engine** | [`standalone_extractor/`](standalone_extractor/) | Experimental PyMuPDF + `pdfplumber` stated-value extractor preserving printed invoice figures (`StatedInvoice`, `StatedLineItem`, `StatedTaxSlab`) without synthetic recalculation. |
+| **Hot-Folder Watcher Daemon** | [`watcher.py`](watcher.py) | Continuous background directory monitor, file write-lock verification, auto-syncs inventory on AUTO_ACCEPT, document routing, and multi-ERP export generation. |
+| **Product Alias Engine** | [`product_alias_engine.py`](product_alias_engine.py) | Resolves distributor trade names to pharmacy ERP item codes via deterministic token normalization, alias memory, and high-confidence fuzzy matching. |
+| **HSN & GST Tax Sentinel** | [`hsn_tax_sentinel.py`](hsn_tax_sentinel.py) | Pharma HSN validation, statutory GST tax slab verification (0%, 5%, 12%, 18%, 28%), line CGST/SGST/IGST splits, and Input Tax Credit (ITC) audit. |
+| **Formatted Excel & ERP Exporter** | [`export_engine.py`](export_engine.py) | Enterprise `.xlsx` generation (live `=SUM()` formulas), canonical stock JSON, Marg ERP 9+ CSV, TallyPrime XML, and Busy/Vyapar Excel. |
+| **Streamlit Web UI** | [`app.py`](app.py) | 4-tab purchase import UI, sidebar engine mode & cached template controls, side-by-side preview, column mapper, hot-folder monitor, alias manager, and evaluation diagnostics. |
+| **Batch Processor** | [`batch_processor.py`](batch_processor.py) | Ingests directories of PDF & image invoices with failure isolation, SHA-256 deduplication, configurable `engine_mode`, and multi-format export. |
+| **Storage & Persistence** | [`storage/`](storage/) | SQLite WAL database (`mediastra.db`, 10 tables), repositories, product aliases, pharmacy master items, and JSON sync. |
+| **Evaluation Harness** | [`evaluation/`](evaluation/) | Golden manifest, cell-level field accuracy (`field_accuracy.py`), confusion matrix, safety calibration, and reports. |
+| **Utility Scripts** | [`scripts/`](scripts/) | [`scripts/file_to_md.py`](scripts/file_to_md.py) (token-optimized Markdown converter) & [`scripts/migrate_json_to_sqlite.py`](scripts/migrate_json_to_sqlite.py). |
+| **Agent Rules & Skills** | [`.agents/`](.agents/) | Operating procedures, domain specifications ([`pharma_extractor_rules.md`](.agents/rules/pharma_extractor_rules.md)), and `file-to-md` skill. |
+| **Full History & Docs** | [`docs/ARCHITECTURE_AND_CONVERSATIONS.md`](docs/ARCHITECTURE_AND_CONVERSATIONS.md) | Comprehensive record of conversations, technical decisions, and benchmark metrics. |
 
 ---
 
@@ -85,26 +87,32 @@
     - **Exact Financial Invariance (Zero Decimal Rounding)**: Enforces exact 2-decimal precision on all numeric rows (e.g., `441.99` remains `441.99`, `199.93` remains `199.93`) without artificial integer rounding.
     - **Closed-Form Grand Total Balancing**: Reconciles line-item net amount sums against stated invoice grand totals with 0.00 delta across all supplier formats.
 14. **Phase 14: PaddleOCR 3.8 (`PP-OCRv5`) 2D Engine & Hybrid Smart Document Router**:
-    - **Upgraded Primary OCR Engine**: Migrated primary vision OCR from line-only `RapidOCR` to **PaddleOCR 3.8 (`PP-OCRv5_mobile_det` + `en_PP-OCRv5_mobile_rec`, `return_word_box=True`)** paired with gap-based word splitting (`_split_line_words_by_gap`) and 2D table reconstruction ([`paddle_table_engine.py`](file:///paddle_table_engine.py)). Retained `RapidOCR ONNX` and `pytesseract` strictly as lazy secondary/tertiary fallbacks.
-    - **Hybrid Smart Router ([`extractor.py`](file:///extractor.py))**: Routes images & scanned PDFs (`<40` digital chars/page) directly to `PaddleOCR` primary; routes born-digital PDFs through fast exact `pdfplumber` coordinate extraction first and automatically escalates to `PaddleOCR` 2D recovery whenever validation flags `REVIEW_REQUIRED`, `UNRESOLVED`, math mismatches, or grand total deltas (`paddleocr_hybrid_recovery`).
+    - **Upgraded Primary OCR Engine**: Migrated primary vision OCR from line-only `RapidOCR` to **PaddleOCR 3.8 (`PP-OCRv5_mobile_det` + `en_PP-OCRv5_mobile_rec`, `return_word_box=True`)** paired with gap-based word splitting (`_split_line_words_by_gap`) and 2D table reconstruction ([`paddle_table_engine.py`](paddle_table_engine.py)). Retained `RapidOCR` and `pytesseract` strictly as lazy secondary/tertiary fallbacks.
+    - **Hybrid Smart Router ([`extractor.py`](extractor.py))**: Routes images & scanned PDFs (`<40` digital chars/page) directly to `PaddleOCR` primary; routes born-digital PDFs through fast exact `pdfplumber` coordinate extraction first and automatically escalates to `PaddleOCR` 2D recovery whenever validation flags `REVIEW_REQUIRED`, `UNRESOLVED`, math mismatches, or grand total deltas (`paddleocr_hybrid_recovery`).
     - **Clean Export & UI Polish**: Lazy initialization avoids loading heavy ML frameworks on pure digital PDFs, and excluded internal `validation_discrepancies` arrays from UI preview tables and batch CSV/DataFrame exports while keeping accounting discrepancy audit intact.
+15. **Phase 15: Configurable Engine Modes, Dual-Engine Telemetry, Template Cache Controls & Packaging Hardening**:
+    - **Configurable Extraction Modes**: Added `engine_mode` (`auto`, `dual_best`, `paddleocr`, `pdfplumber`) across `extract_pdf_table`, `batch_processor.py`, and the `app.py` sidebar selector.
+    - **Dual Best-of-Both Telemetry**: `dual_best` executes both `pdfplumber` and `PaddleOCR`, picks the higher-scoring candidate via `_candidate_quality_score`, and exposes `dual_engine_comparison` metrics in metadata and UI.
+    - **Cached Template Deletion**: Added `delete_cached_templates()` and sidebar delete/clear-all controls synced across `templates.json` and `supplier_profiles.json`.
+    - **RapidOCR 2.x & Cloud Packaging**: Added `_run_rapid_ocr` normalizing `rapidocr_onnxruntime` and `rapidocr>=2.0.0`, Python `<3.14` / `>=3.14` markers in `requirements.txt`, `packages.txt` for Streamlit Cloud, and verified **71/71** tests passing across `tests/test_phase1`–`test_phase9`.
+    - **Experimental Stated-Value Engine & Repo Cleanup**: Added `standalone_extractor/` (`extract_stated_invoice`), organized evaluation JSONs under `evaluation/results/`, and moved `migrate_json_to_sqlite.py` to `scripts/migrate_json_to_sqlite.py`.
 
 ---
 
 ## 🚀 Quick Start Commands
 
 ```bash
-# 1. Run Automated Test Suite (All Phases)
+# 1. Run Automated Test Suite (All Phases - 71 tests)
 python -m pytest tests/ -v
 
-# 2. Run Comprehensive 9-Sample Invoices Benchmark
+# 2. Run Sample Invoices Benchmark
 python benchmark_samples.py
 
-# 3. Launch Streamlit Application
-streamlit run app.py
+# 3. Run Experimental Standalone Stated-Value Benchmark
+python standalone_extractor/test_benchmark.py
 
-# 4. Run Batch Processing Engine
-python batch_processor.py "Sample Invoices"
+# 4. Launch Streamlit Application
+streamlit run app.py
 
 # 5. Convert any document to token-saving Markdown
 python scripts/file_to_md.py "Sample Invoices/Sunil_Medicare_Sample_Invoice.pdf" --stats
